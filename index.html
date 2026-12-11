@@ -1,597 +1,227 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="Professional technical portfolio of Diego Fernando Tulcán Silva - Industrial Automation Engineer &amp; Systems Engineer. 324 projects in IT, Networks, Automation and Control.">
-    <meta name="keywords"
-        content="portfolio, engineering, automation, systems, networks, control, electronics, software">
-    <meta name="author" content="Diego Fernando Tulcán Silva">
-
-    <!-- Open Graph / Social Media Meta Tags -->
-    <meta property="og:title" content="Diego Tulcán | Professional Technical Portfolio">
-    <meta property="og:description"
-        content="Automation &amp; Systems Engineer. 324+ Projects in Automation, Networks and Development.">
-    <meta property="og:image" content="https://raw.githubusercontent.com/stdiego/portfolio/main/assets/preview.jpg">
-    <meta property="og:url" content="https://stdiego.github.io/">
-    <meta property="og:type" content="website">
-
-    <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Diego Fernando Tulcán Silva",
-      "jobTitle": "Industrial Automation Engineer & Systems Engineer",
-      "url": "https://stdiego.github.io",
-      "sameAs": [
-        "https://www.linkedin.com/in/diegotulcan",
-        "https://github.com/stdiego",
-        "https://www.credly.com/users/diego-fernando-tulcan-silva"
-      ],
-      "knowsAbout": ["Industrial Automation", "CCNP Networks", "Cybersecurity", "Software Development", "PLC", "SCADA", "Big Data"]
-    }
-    </script>
-
-    <title>Diego Tulcán | Professional Technical Portfolio</title>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-    <!-- Styles -->
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-    <!-- <link rel="stylesheet" href="advanced-effects.css"> -->
-    <!-- <link rel="stylesheet" href="ultra-effects.css"> -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diego Tulcán — Automatización, control y software</title>
+  <meta name="description" content="Portafolio de Diego Fernando Tulcán Silva: ingeniero en Automática Industrial y estudiante de Ingeniería de Sistemas. Control predictivo, PLC y Modbus, visión por computador, redes y desarrollo full-stack.">
+  <meta name="author" content="Diego Fernando Tulcán Silva">
+  <meta name="theme-color" content="#0a0d10">
+  <meta property="og:title" content="Diego Tulcán — Automatización, control y software">
+  <meta property="og:description" content="Proyectos insignia con demos interactivas: MPC, PLC + Modbus RTU, YOLO + ByteTrack, inversor SPWM, redes OSPF y apps full-stack.">
+  <meta property="og:url" content="https://stdiego.github.io/">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Diego Fernando Tulcán Silva",
+    "jobTitle": "Industrial Automation Engineer",
+    "address": { "@type": "PostalAddress", "addressLocality": "Popayán", "addressCountry": "CO" },
+    "url": "https://stdiego.github.io",
+    "email": "mailto:tdiego@unicauca.edu.co",
+    "alumniOf": ["Universidad del Cauca", "Universidad Santiago de Cali"],
+    "sameAs": ["https://www.linkedin.com/in/diegotulcan", "https://github.com/stdiego", "https://www.credly.com/users/diego-fernando-tulcan-silva"],
+    "knowsAbout": ["Model Predictive Control", "PLC", "Modbus", "Computer Vision", "Power Electronics", "Enterprise Networking", "Full-stack development"]
+  }
+  </script>
 </head>
-
 <body>
-    <!-- Particle Canvas -->
-    <canvas id="particles-canvas"></canvas>
+  <a class="skip" href="#work">Saltar al contenido</a>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="cursor-glow" aria-hidden="true"></div>
 
-    <!-- Background Blobs -->
-    <div class="bg-blob bg-blob-a"></div>
-    <div class="bg-blob bg-blob-b"></div>
-    <div class="bg-blob bg-blob-c"></div>
-
-    <!-- Main Container -->
-    <div class="shell">
-
-        <!-- Hero Section -->
-        <section class="hero glass-card hardware-accelerated">
-            <!-- Gradient Mesh Background -->
-            <div class="gradient-mesh"></div>
-            <div class="hero-content">
-                <p class="eyebrow shimmer"
-                    style="color: var(--accent); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.5rem;">
-                    Professional Technical Portfolio</p>
-                <h1 id="heroTitle" class="holographic-text">Diego Fernando Tulcán Silva</h1>
-                <p class="hero-subtitle">Industrial Automation Engineer &amp; Systems Engineer <br> Specialist in
-                    Automation, Cybersecurity and Software Development</p>
-
-                <!-- Impact Stats -->
-                <div class="hero-stats">
-                    <div class="stat-badge">
-                        <div class="stat-number">324</div>
-                        <div class="stat-label">Technical Projects</div>
-                    </div>
-                    <div class="stat-badge">
-                        <div class="stat-number">2</div>
-                        <div class="stat-label">Engineering Degrees</div>
-                    </div>
-                    <div class="stat-badge">
-                        <div class="stat-number">8+</div>
-                        <div class="stat-label">Domains of Expertise</div>
-                    </div>
-                </div>
-
-                <!-- Contact Actions Container -->
-                <div class="hero-actions-container"
-                    style="display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap;">
-
-                    <!-- Contact Info Pill -->
-                    <div class="hero-contact-inline">
-                        <span class="contact-inline-item">
-                            <i class="fas fa-map-marker-alt"></i>
-                            Popayán, Cauca
-                        </span>
-                        <span class="contact-separator">•</span>
-                        <a href="https://wa.me/573166181266" target="_blank" class="contact-inline-item">
-                            <i class="fab fa-whatsapp"></i>
-                            +57 316 618 1266
-                        </a>
-                        <span class="contact-separator">•</span>
-                        <a href="mailto:tdiego@unicauca.edu.co" class="contact-inline-item">
-                            <i class="fas fa-envelope"></i>
-                            tdiego@unicauca.edu.co
-                        </a>
-                        <span class="contact-separator">•</span>
-                        <a href="https://linkedin.com/in/diegotulcan" target="_blank" class="contact-inline-item">
-                            <i class="fab fa-linkedin"></i>
-                            LinkedIn
-                        </a>
-                        <span class="contact-separator">•</span>
-                        <a href="https://github.com/stdiego" target="_blank" class="contact-inline-item">
-                            <i class="fab fa-github"></i>
-                            GitHub
-                        </a>
-                        <span class="contact-separator">•</span>
-                        <a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank"
-                            class="contact-inline-item">
-                            <i class="fas fa-certificate"></i>
-                            Credly
-                        </a>
-                    </div>
-
-                    <!-- CV Button -->
-                    <a href="assets/CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" class="btn btn-primary"
-                        style="padding: 0.5rem 1.2rem; font-size: 0.95rem; border-radius: var(--radius-full); display: inline-flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-file-download"></i> Download CV
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Featured Projects Section -->
-        <section class="section">
-            <div class="section-header">
-                <h2><i class="fas fa-star" style="color: var(--brand-secondary);"></i> Featured Projects</h2>
-                <p>A selection of my most impactful work in Automation, Networks and Data.</p>
-            </div>
-
-            <div class="projects-grid"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; margin-top: 2rem;">
-                <!-- Project 1: Automation -->
-                <article class="project-card" style="opacity: 1; transform: translateY(0);">
-                    <div class="project-header">
-                        <div class="project-icon">
-                            <i class="fas fa-cogs"></i>
-                        </div>
-                        <div class="project-title">
-                            <h3>Industrial Automation with PLCs</h3>
-                            <span class="project-category">Automation</span>
-                        </div>
-                    </div>
-                    <div class="project-body">
-                        <p>Development of automation solutions using PLCs for manufacturing. Ladder/FBD programming
-                            for sequential control, PID and SCADA.</p>
-                        <div class="project-tech">
-                            <span class="tech-tag">PLC (Siemens/Allen-Bradley)</span>
-                            <span class="tech-tag">SCADA</span>
-                            <span class="tech-tag">PID Control</span>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Project 2: Networking -->
-                <article class="project-card" style="opacity: 1; transform: translateY(0);">
-                    <div class="project-header">
-                        <div class="project-icon">
-                            <i class="fas fa-network-wired"></i>
-                        </div>
-                        <div class="project-title">
-                            <h3>Secure Enterprise Networks</h3>
-                            <span class="project-category">IT Infrastructure</span>
-                        </div>
-                    </div>
-                    <div class="project-body">
-                        <p>Design of 3-layer LAN/WAN networks with 802.1X security, VPNs and high availability
-                            (HSRP). Cisco CCNP certified implementation.</p>
-                        <div class="project-tech">
-                            <span class="tech-tag">Cisco CCNP</span>
-                            <span class="tech-tag">VLAN/OSPF/BGP</span>
-                            <span class="tech-tag">Network Security</span>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- Project 3: Big Data -->
-                <article class="project-card" style="opacity: 1; transform: translateY(0);">
-                    <div class="project-header">
-                        <div class="project-icon">
-                            <i class="fas fa-database"></i>
-                        </div>
-                        <div class="project-title">
-                            <h3>Big Data Infrastructure</h3>
-                            <span class="project-category">Data &amp; AI</span>
-                        </div>
-                    </div>
-                    <div class="project-body">
-                        <p>Implementation of Hadoop/Spark clusters for distributed processing. ETL pipelines and
-                            analysis of large data volumes with MongoDB.</p>
-                        <div class="project-tech">
-                            <span class="tech-tag">Hadoop Ecosystem</span>
-                            <span class="tech-tag">Apache Spark</span>
-                            <span class="tech-tag">NoSQL/MongoDB</span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-
-            <div style="text-align: center; margin-top: 3rem;">
-                <a href="projects.html" class="btn btn-outline">
-                    View all 324 projects <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
-        </section>
-
-        <!-- Modern About Me Section -->
-        <section class="about-section glass-card">
-            <div class="about-header">
-                <h2><i class="fas fa-user-astronaut" style="color: var(--primary);"></i> About Me</h2>
-            </div>
-
-            <div class="about-grid-layout"
-                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg);">
-
-                <!-- 1. Profile Card (Top Left) -->
-                <div class="about-intro tilt-card" style="margin: 0; height: 100%;">
-                    <h3><i class="fas fa-user-astronaut"></i> Professional Profile</h3>
-                    <p>
-                        Professional in training with <strong>dual degree</strong> in Industrial Automation Engineering
-                        (Universidad del Cauca - final semester) and Systems Engineering (Universidad
-                        Santiago de Cali - 5th semester).
-                        Proven experience in <strong>IT infrastructure, networks, cybersecurity, industrial
-                            automation and process control</strong>.
-                    </p>
-
-                    <p>
-                        Work experience in technical operations, information digitization and quality control
-                        processes.
-                        Results-oriented with analytical skills, technical documentation and teamwork.
-                    </p>
-
-                    <!-- Languages & Availability Status Pill -->
-                    <div
-                        style="margin-top: 1.5rem; background: var(--surface-soft); border: 1px solid var(--line-soft); border-radius: var(--radius-md); padding: 1rem;">
-                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-                            <i class="fas fa-language" style="color: var(--brand-secondary); font-size: 1.2rem;"></i>
-                            <div>
-                                <strong style="font-size: 0.9rem; display: block; color: var(--ink);">Languages</strong>
-                                <span style="font-size: 0.85rem; color: var(--muted);">Spanish (Native) • English
-                                    (Technical)</span>
-                            </div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 1rem;">
-                            <i class="fas fa-check-circle"
-                                style="color: var(--success, #10b981); font-size: 1.2rem;"></i>
-                            <div>
-                                <strong
-                                    style="font-size: 0.9rem; display: block; color: var(--ink);">Availability</strong>
-                                <span style="font-size: 0.85rem; color: var(--muted);">Immediate •
-                                    On-site/Remote</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. Diplomas & Certifications (Top Right) -->
-                <div class="about-diplomas tilt-card"
-                    style="margin: 0; background: var(--surface-soft); padding: var(--space-lg); border-radius: var(--radius-lg); border: 1px solid var(--line); height: 100%;">
-                    <h3
-                        style="margin-bottom: var(--space-md); color: var(--ink); font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
-                        <i class="fas fa-certificate" style="color: var(--brand-primary);"></i> Diplomas &amp;
-                        Certifications
-                    </h3>
-
-                    <div class="diplomas-list-grid" style="display: grid; gap: 1rem;">
-                        <!-- Custom styled list for compact view -->
-                        <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class="fas fa-network-wired" style="color: var(--brand-primary);"></i>
-                            <div><strong>Cisco CCNP</strong> <span
-                                    style="font-size: 0.85rem; color: var(--ink-muted);">Enterprise Core &amp; Adv.
-                                    Routing</span></div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class="fas fa-project-diagram" style="color: var(--brand-primary);"></i>
-                            <div><strong>NGN Networks Diploma</strong> <span
-                                    style="font-size: 0.85rem; color: var(--ink-muted);">Next Generation</span></div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class="fab fa-linux" style="color: var(--brand-primary);"></i>
-                            <div><strong>Linux Diploma</strong> <span
-                                    style="font-size: 0.85rem; color: var(--ink-muted);">Open Source Systems
-                                    Admin.</span></div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class="fas fa-shield-alt" style="color: var(--brand-primary);"></i>
-                            <div><strong>Junior Cybersecurity Analyst</strong> <span
-                                    style="font-size: 0.85rem; color: var(--ink-muted);">Cisco</span></div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class="fas fa-clipboard-check" style="color: var(--brand-primary);"></i>
-                            <div><strong>ISO/IEC 17025:2017</strong> <span
-                                    style="font-size: 0.85rem; color: var(--ink-muted);">Metrology &amp; Quality</span>
-                            </div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.8rem;">
-                            <i class="fas fa-brain" style="color: var(--brand-primary);"></i>
-                            <div><strong>Machine Learning &amp; AI</strong> <span
-                                    style="font-size: 0.85rem; color: var(--ink-muted);">Data Science (MinTIC)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. Education Timeline (Bottom Left) -->
-                <div class="about-column" style="margin: 0;">
-                    <h3><i class="fas fa-graduation-cap"></i> Academic Background</h3>
-                    <div class="timeline">
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-content">
-                                <strong>Industrial Automation Engineering</strong>
-                                <span>Universidad del Cauca</span>
-                                <small>2018 - 2026 (Degree Pending)</small>
-                                <div style="font-size: 0.85rem; color: var(--ink-muted); margin-top: 0.3rem;">
-                                    Focus on Automatic Control, Industrial Instrumentation and Power Electronics.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-content">
-                                <strong>Systems Engineering</strong>
-                                <span>Universidad Santiago de Cali</span>
-                                <small>5th Semester - In Progress</small>
-                                <div style="font-size: 0.85rem; color: var(--ink-muted); margin-top: 0.3rem;">
-                                    Focus on Software Development, Cybersecurity and Networks.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-content">
-                                <strong>Technical Systems Certificate</strong>
-                                <span>Politécnico de la Cordillera Occidental</span>
-                                <small>2016 - 2018</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Experience Timeline (Bottom Right) -->
-                <div class="about-column" style="margin: 0;">
-                    <h3><i class="fas fa-briefcase"></i> Professional Experience</h3>
-                    <div class="timeline">
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-content">
-                                <strong>Quality Control &amp; Assurance</strong>
-                                <span>Empresa de Servicios Públicos de Leiva E.S.P</span>
-                                <small>Jan 2022 - Nov 2023</small>
-                                <div style="font-size: 0.85rem; color: var(--ink-muted); margin-top: 0.3rem;">
-                                    Water quality management, technical information digitization and
-                                    operational support for critical infrastructure.
-                                </div>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="timeline-content">
-                                <strong>Exact Sciences Teacher</strong>
-                                <span>Colegio Generación de Conquista</span>
-                                <small>Feb 2021 - Nov 2021</small>
-                                <div style="font-size: 0.85rem; color: var(--ink-muted); margin-top: 0.3rem;">
-                                    Academic planning, group leadership and management of digital educational
-                                    tools.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Domain Areas Section -->
-        <section class="section glass-card" id="domains">
-            <div class="section-head">
-                <h2><i class="fas fa-project-diagram"></i> Domains of Expertise</h2>
-                <p>Technical specialization in 8 fundamental pillars of modern engineering</p>
-            </div>
-
-            <div class="skills-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-                <!-- Area 1 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-industry"></i>
-                    <h4>Industrial Automation</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">PLC, SCADA, HMI,
-                        Digital Twins</p>
-                </div>
-
-                <!-- Area 2 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-network-wired"></i>
-                    <h4>Network Engineering</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">CCNP Routing &amp;
-                        Switching, NGN, VoIP</p>
-                </div>
-
-                <!-- Area 3 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-shield-alt"></i>
-                    <h4>Cybersecurity</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">Ethical Hacking,
-                        Hardening, ISO 27001</p>
-                </div>
-
-                <!-- Area 4 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-code"></i>
-                    <h4>Software Development</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">Python, C++, Web Full
-                        Stack, SQL</p>
-                </div>
-
-                <!-- Area 5 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-sliders-h"></i>
-                    <h4>Process Control</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">PID, Robust Control,
-                        Instrumentation</p>
-                </div>
-
-                <!-- Area 6 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-bolt"></i>
-                    <h4>Power Electronics</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">Drives, Inverters,
-                        Power Quality</p>
-                </div>
-
-                <!-- Area 7 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-server"></i>
-                    <h4>IT Infrastructure</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">Linux Admin,
-                        Virtualization, Cloud Basics</p>
-                </div>
-
-                <!-- Area 8 -->
-                <div class="skill-card tilt-card">
-                    <i class="fas fa-brain"></i>
-                    <h4>Data Science &amp; AI</h4>
-                    <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.5rem;">Machine Learning,
-                        Data Analysis</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Tools & Technologies Section -->
-        <section class="section glass-card" id="tools">
-            <div class="section-head">
-                <h2><i class="fas fa-tools"></i> Tools &amp; Technology Stack</h2>
-                <p>Technologies and platforms with proven hands-on experience</p>
-            </div>
-
-            <div class="skills-grid">
-                <!-- Networking -->
-                <div class="skill-card">
-                    <i class="fas fa-network-wired"></i>
-                    <h4>Cisco CCNP / Packet Tracer</h4>
-                </div>
-
-                <div class="skill-card">
-                    <i class="fas fa-server"></i>
-                    <h4>GNS3 / EVE-NG</h4>
-                </div>
-
-                <!-- Engineering & Design -->
-                <div class="skill-card">
-                    <i class="fas fa-drafting-compass"></i>
-                    <h4>AutoCAD / SolidWorks</h4>
-                </div>
-
-                <div class="skill-card">
-                    <i class="fas fa-microchip"></i>
-                    <h4>Proteus / PSIM / KiCad</h4>
-                </div>
-
-                <!-- Simulation & Validation -->
-                <div class="skill-card">
-                    <i class="fas fa-wave-square"></i>
-                    <h4>MATLAB / Simulink</h4>
-                </div>
-
-                <!-- Automation -->
-                <div class="skill-card">
-                    <i class="fas fa-industry"></i>
-                    <h4>PLC (TIA Portal / Studio 5000)</h4>
-                </div>
-
-                <div class="skill-card">
-                    <i class="fas fa-cogs"></i>
-                    <h4>SCADA / IGNITION</h4>
-                </div>
-
-                <!-- GIS & Environmental -->
-                <div class="skill-card">
-                    <i class="fas fa-globe-americas"></i>
-                    <h4>ArcGIS / QGIS</h4>
-                </div>
-
-                <!-- Data & Programming -->
-                <div class="skill-card">
-                    <i class="fab fa-python"></i>
-                    <h4>Python / Data Science</h4>
-                </div>
-
-                <div class="skill-card">
-                    <i class="fas fa-database"></i>
-                    <h4>SQL / MongoDB</h4>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA Projects Section -->
-        <section class="cta-section">
-            <h2>Explore the Full Portfolio</h2>
-            <p>
-                Access the complete collection of 324 technical projects including <strong>Power Electronics,
-                    NGN Networks, Big Data and Cybersecurity</strong>.
-            </p>
-            <a href="projects.html" class="btn btn-primary">
-                <i class="fas fa-folder-open"></i> View Projects
-            </a>
-        </section>
-
-        <!-- Footer -->
-        <footer class="footnote" style="position: relative; padding-bottom: 2rem;">
-            <p>
-                <strong>Diego Fernando Tulcán Silva</strong> | Professional Technical Portfolio |
-                &copy; <span id="year">2026</span>
-            </p>
-            <p>
-                <a href="https://github.com/stdiego" target="_blank"><i class="fab fa-github"></i> GitHub</a> |
-                <a href="https://www.linkedin.com/in/diegotulcan" target="_blank"><i class="fab fa-linkedin"></i>
-                    LinkedIn</a> |
-                <a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank"><i
-                        class="fas fa-certificate"></i> Credly</a>
-            </p>
-            <p style="font-size: 0.8rem; opacity: 0.7;">
-                Site built with HTML5, CSS3 and JavaScript
-            </p>
-
-            <!-- Back to Top Button -->
-            <button id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'});"
-                style="position: fixed; bottom: 2rem; right: 2rem; background: var(--brand-primary, #2563eb); color: white; border: none; width: 3rem; height: 3rem; border-radius: 50%; cursor: pointer; opacity: 0; transition: opacity 0.3s, transform 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
-                <i class="fas fa-arrow-up"></i>
-            </button>
-
-            <script>
-                document.getElementById('year').textContent = new Date().getFullYear();
-
-                // Show/Hide Back to Top Button
-                window.addEventListener('scroll', () => {
-                    const btn = document.getElementById('backToTop');
-                    if (window.scrollY > 300) {
-                        btn.style.opacity = '1';
-                        btn.style.pointerEvents = 'all';
-                    } else {
-                        btn.style.opacity = '0';
-                        btn.style.pointerEvents = 'none';
-                    }
-                });
-            </script>
-        </footer>
-
+  <!-- ============ NAV ============ -->
+  <header class="nav" id="nav">
+    <a href="#top" class="brand" aria-label="Inicio">
+      <span class="brand-mark">DT</span>
+      <span class="brand-name">diego<span class="dim">.tulcan</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#work" data-i18n="nav.work">Proyectos</a>
+      <a href="#skills" data-i18n="nav.skills">Habilidades</a>
+      <a href="#path" data-i18n="nav.path">Trayectoria</a>
+      <a href="#contact" data-i18n="nav.contact">Contacto</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="kbd-btn" id="openPalette" type="button" aria-label="Abrir paleta de comandos">
+        <span data-i18n="nav.cmd">Comandos</span> <kbd>Ctrl</kbd><kbd>K</kbd>
+      </button>
+      <button class="lang" id="langToggle" type="button" aria-label="Cambiar idioma">
+        <span data-lang="es">ES</span><span data-lang="en">EN</span>
+      </button>
     </div>
+    <div class="progress" id="progress"></div>
+  </header>
 
-    <!-- Scripts -->
-    <script src="performance.js" defer></script>
-    <script src="particles.js" defer></script>
-    <script src="animated-shapes.js" defer></script>
-    <script src="interactions.js" defer></script>
-    <script src="app.js" defer></script>
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="led"></span><span data-i18n="hero.eyebrow">Ingeniero en Automática Industrial · Ingeniería de Sistemas</span></p>
+        <h1 class="hero-title">
+          <span class="split">Diego Fernando</span>
+          <span class="split accent">Tulcán Silva</span>
+        </h1>
+        <p class="rotator"><span data-i18n="hero.build">Diseño</span> <span class="rotator-word" id="rotator"></span><span class="caret"></span></p>
+        <p class="lead" data-i18n="hero.lead">Conecto el mundo físico con el software: control de procesos, automatización industrial, visión por computador y aplicaciones full-stack.</p>
+        <div class="hero-cta">
+          <a href="#work" class="btn btn-primary magnetic"><span data-i18n="hero.cta1">Ver proyectos</span> <span aria-hidden="true">→</span></a>
+          <a href="CV_Diego_Tulcan_ATS_2026.pdf" class="btn btn-ghost magnetic" target="_blank" rel="noopener"><span data-i18n="hero.cta2">Descargar CV</span> <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="status"><span class="led ok"></span><span data-i18n="hero.status">Disponible · Popayán, Colombia · Presencial / remoto</span></p>
+      </div>
+
+      <!-- Panel HMI con lazo PID en vivo -->
+      <div class="panel hmi" id="loopPanel">
+        <div class="panel-head">
+          <span class="tag" data-i18n="loop.title">LAZO-01 · Control PID en vivo</span>
+          <span class="panel-leds"><i></i><i></i><i class="on"></i></span>
+        </div>
+        <canvas id="loopCanvas" class="loop-canvas" aria-label="Simulación de un lazo de control PID"></canvas>
+        <div class="readouts">
+          <div><span>SP</span><b id="roSP">—</b></div>
+          <div><span>PV</span><b id="roPV">—</b></div>
+          <div><span>CV</span><b id="roCV">—</b></div>
+          <div><span data-i18n="loop.overshoot">Sobrepico</span><b id="roOS">—</b></div>
+        </div>
+        <div class="gains">
+          <label>Kp <input type="range" id="kp" min="0" max="8" step="0.1" value="2.4"><output for="kp"></output></label>
+          <label>Ki <input type="range" id="ki" min="0" max="4" step="0.05" value="0.9"><output for="ki"></output></label>
+          <label>Kd <input type="range" id="kd" min="0" max="2" step="0.05" value="0.35"><output for="kd"></output></label>
+        </div>
+        <div class="panel-foot">
+          <small data-i18n="loop.hint">Arrastra la línea ámbar (setpoint) o ajusta las ganancias.</small>
+          <div class="row">
+            <button class="mini" id="loopDist" type="button" data-i18n="loop.dist">Perturbación</button>
+            <button class="mini" id="loopReset" type="button" data-i18n="loop.reset">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="stats" aria-label="Resumen">
+      <div class="stat"><b data-count="9">0</b><span data-i18n="stats.flag">proyectos insignia</span></div>
+      <div class="stat"><b data-count="2">0</b><span data-i18n="stats.deg">ingenierías</span></div>
+      <div class="stat"><b data-count="6">0</b><span data-i18n="stats.dom">dominios técnicos</span></div>
+      <div class="stat"><b data-count="10">0</b><span data-i18n="stats.demo">demos interactivas</span></div>
+    </section>
+
+    <!-- ============ WORK ============ -->
+    <section class="section" id="work">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="work.kicker">01 — Proyectos insignia</p>
+        <h2 data-i18n="work.title">Trabajo seleccionado</h2>
+        <p class="section-lead" data-i18n="work.lead"></p>
+      </header>
+      <div class="filters reveal" id="filters" role="tablist" aria-label="Filtrar proyectos"></div>
+      <div class="skill-filter" id="skillFilter" hidden></div>
+      <div class="grid" id="projectGrid"></div>
+      <p class="empty" id="projectsEmpty" hidden data-i18n="work.empty"></p>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section class="section" id="skills">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="skills.kicker">02 — Habilidades</p>
+        <h2 data-i18n="skills.title">Caja de herramientas</h2>
+        <p class="section-lead" data-i18n="skills.lead"></p>
+      </header>
+      <div class="skills" id="skillsGrid"></div>
+    </section>
+
+    <!-- ============ PATH ============ -->
+    <section class="section" id="path">
+      <header class="section-head reveal">
+        <p class="kicker" data-i18n="path.kicker">03 — Trayectoria</p>
+        <h2 data-i18n="path.title">Experiencia y formación</h2>
+      </header>
+      <div class="seg reveal" id="pathTabs">
+        <button type="button" class="on" data-path="all" data-i18n="path.all">Todo</button>
+        <button type="button" data-path="work" data-i18n="path.work">Experiencia</button>
+        <button type="button" data-path="edu" data-i18n="path.edu">Formación</button>
+      </div>
+      <ol class="timeline" id="timeline"></ol>
+
+      <h3 class="sub reveal" data-i18n="certs.title">Certificaciones y diplomados</h3>
+      <div class="certs" id="certs"></div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="section contact" id="contact">
+      <div class="contact-copy reveal">
+        <p class="kicker" data-i18n="contact.kicker">04 — Contacto</p>
+        <h2 data-i18n="contact.title">¿Construimos algo juntos?</h2>
+        <p class="section-lead" data-i18n="contact.lead"></p>
+        <div class="contact-links">
+          <button type="button" class="contact-mail magnetic" id="copyMail">
+            <span class="mono">tdiego@unicauca.edu.co</span>
+            <small data-i18n="contact.copy">Copiar correo</small>
+          </button>
+          <div class="socials">
+            <a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub ↗</a>
+            <a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank" rel="noopener">Credly ↗</a>
+            <a href="https://wa.me/573166181266" target="_blank" rel="noopener">WhatsApp ↗</a>
+            <a href="CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" rel="noopener">CV (PDF) ↓</a>
+          </div>
+        </div>
+      </div>
+      <div class="panel terminal reveal" id="terminal">
+        <div class="panel-head">
+          <span class="tag">diego@portfolio: ~</span>
+          <span class="panel-leds"><i></i><i></i><i class="on"></i></span>
+        </div>
+        <div class="term-out" id="termOut" aria-live="polite"></div>
+        <form class="term-in" id="termForm" autocomplete="off">
+          <label for="termInput" class="prompt">$</label>
+          <input id="termInput" type="text" spellcheck="false" aria-label="Comando de terminal">
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2026 Diego Fernando Tulcán Silva</span>
+    <span data-i18n="footer.made">Hecho a mano con HTML, CSS y JavaScript — sin frameworks.</span>
+  </footer>
+
+  <!-- ============ CASE STUDY DRAWER ============ -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close></div>
+    <article class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="caseTitle">
+      <header class="drawer-head">
+        <span class="tag" id="caseCode"></span>
+        <div class="row">
+          <button type="button" class="mini" id="casePrev" aria-label="Anterior">←</button>
+          <button type="button" class="mini" id="caseNext" aria-label="Siguiente">→</button>
+          <button type="button" class="mini" data-close aria-label="Cerrar">✕</button>
+        </div>
+      </header>
+      <div class="drawer-body" id="caseBody"></div>
+    </article>
+  </div>
+
+  <!-- ============ COMMAND PALETTE ============ -->
+  <div class="palette" id="palette" aria-hidden="true">
+    <div class="palette-backdrop" data-pclose></div>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+      <input id="paletteInput" type="text" autocomplete="off" spellcheck="false">
+      <ul id="paletteList" role="listbox"></ul>
+      <footer><kbd>↑</kbd><kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir · <kbd>Esc</kbd> cerrar</footer>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/demos.js"></script>
+  <script src="assets/js/main.js"></script>
 </body>
-
 </html>
