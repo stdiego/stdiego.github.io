@@ -422,8 +422,8 @@ window.I18N = {
   es: {
     'skip': 'Saltar al contenido',
     'nav.work': 'Proyectos', 'nav.skills': 'Herramientas', 'nav.path': 'Experiencia', 'nav.contact': 'Contacto',
-    'hero.lead': 'Ingeniero en Automática Industrial por la Universidad del Cauca y estudiante de Ingeniería de Sistemas. Trabajo donde el control de procesos se encuentra con el software: robots en ROS 2, visión por computador, backends y datos.',
-    'hero.cv': 'Hoja de vida (PDF)', 'hero.where': 'Vivo en Popayán, Colombia. Disponible para trabajo presencial o remoto.',
+    'hero.lead': 'Estoy en el último semestre de Ingeniería en Automática Industrial en la Universidad del Cauca y estudio Ingeniería de Sistemas. Trabajo donde el control de procesos se encuentra con el software: robots en ROS 2, visión por computador, backends y datos.',
+    'hero.role': 'Automatización industrial y desarrollo de software', 'hero.cv': 'Hoja de vida (PDF)', 'hero.where': 'Vivo en Popayán, Colombia. Disponible para trabajo presencial o remoto.',
     'loop.caption': 'Un lazo PID simulado en tu navegador. Arrastra sobre el papel para mover la consigna o cambia las ganancias.',
     'loop.sp': 'Consigna', 'loop.pv': 'Variable', 'loop.cv': 'Salida', 'loop.os': 'Sobrepico',
     'loop.dist': 'Meter una perturbación', 'loop.reset': 'Reiniciar',
@@ -447,8 +447,8 @@ window.I18N = {
   en: {
     'skip': 'Skip to content',
     'nav.work': 'Projects', 'nav.skills': 'Tools', 'nav.path': 'Experience', 'nav.contact': 'Contact',
-    'hero.lead': 'Industrial Automation Engineer from Universidad del Cauca and Systems Engineering student. I work where process control meets software: robots on ROS 2, computer vision, backends and data.',
-    'hero.cv': 'Résumé (PDF)', 'hero.where': 'Based in Popayán, Colombia. Available for on-site or remote work.',
+    'hero.lead': 'Final-semester Industrial Automation Engineering student at Universidad del Cauca, also studying Systems Engineering. I work where process control meets software: robots on ROS 2, computer vision, backends and data.',
+    'hero.role': 'Industrial automation and software development', 'hero.cv': 'Résumé (PDF)', 'hero.where': 'Based in Popayán, Colombia. Available for on-site or remote work.',
     'loop.caption': 'A PID loop simulated in your browser. Drag on the paper to move the setpoint or change the gains.',
     'loop.sp': 'Setpoint', 'loop.pv': 'Process value', 'loop.cv': 'Output', 'loop.os': 'Overshoot',
     'loop.dist': 'Add a disturbance', 'loop.reset': 'Reset',
