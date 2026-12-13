@@ -51,45 +51,40 @@
     const W = 400, H = 84; let p = '';
     const pts = (f, n = 80) => Array.from({ length: n + 1 }, (_, i) => { const x = (i / n) * W; return `${x.toFixed(1)},${f(i / n).toFixed(1)}`; }).join(' ');
     switch (id) {
-      case 'mpc':
-        for (let k = 0; k < 5; k++) p += `<polyline fill="none" stroke="rgba(255,93,93,.4)" stroke-width="1.2" points="${pts(x => 14 + 60 * (1 - Math.exp(-x * (2 + k * .9))))}"/>`;
-        p += `<polyline fill="none" stroke="#3ee6c1" stroke-width="2" points="${pts(x => 14 + 60 * (1 - Math.exp(-x * 3.6)))}"/>`;
-        break;
-      case 'inverter': {
-        let d = 'M0 42'; const N = 60;
-        for (let i = 0; i < N; i++) { const x0 = (i / N) * W, duty = .5 + .45 * Math.sin((i / N) * Math.PI * 2), x1 = x0 + duty * (W / N); d += ` L${x0} 20 L${x1} 20 L${x1} 64 L${x0 + W / N} 64`; }
-        p = `<path d="${d}" fill="none" stroke="rgba(90,169,255,.5)" stroke-width="1"/><polyline fill="none" stroke="#3ee6c1" stroke-width="2.2" points="${pts(x => 42 - 22 * Math.sin(x * Math.PI * 2))}"/>`;
+      case 'robot': {
+        let c = ''; for (let i = 0; i <= 60; i++) { const t = i / 60 * Math.PI * 2; c += `${(300 + 36 * Math.cos(t)).toFixed(1)},${(42 + 30 * Math.sin(t)).toFixed(1)} `; }
+        p = `<rect x="240" y="6" width="130" height="72" fill="none" stroke="rgba(255,181,71,.6)" stroke-dasharray="5 4"/><polyline points="${c}" fill="none" stroke="#3ee6c1" stroke-width="2"/>
+          <rect x="60" y="72" width="60" height="10" fill="#1b242b"/><line x1="90" y1="72" x2="180" y2="20" stroke="#a9b6bf" stroke-width="10" stroke-linecap="round"/><line x1="180" y1="20" x2="300" y2="12" stroke="#a9b6bf" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="90" cy="72" r="6" fill="#ffb547"/><circle cx="180" cy="20" r="6" fill="#ffb547"/><circle cx="300" cy="12" r="5" fill="#3ee6c1"/>`;
         break; }
       case 'vision':
-        p = [[40, 'f5c22e'], [150, '7bc043'], [270, 'd9cf3c']].map(([x, c], i) => `<rect x="${x}" y="${18 + i * 6}" width="64" height="40" rx="3" fill="none" stroke="#${c}" stroke-width="2"/><rect x="${x}" y="${6 + i * 6}" width="40" height="12" fill="#${c}"/><text x="${x + 3}" y="${15 + i * 6}" font-size="9" font-family="IBM Plex Mono" fill="#111">#${12 + i}</text>`).join('') +
+        p = [[40, '8cc63f'], [150, 'f5c22e'], [270, 'c7862f']].map(([x, c], i) => `<rect x="${x}" y="${18 + i * 6}" width="64" height="40" rx="3" fill="none" stroke="#${c}" stroke-width="2"/><rect x="${x}" y="${6 + i * 6}" width="40" height="12" fill="#${c}"/><text x="${x + 3}" y="${15 + i * 6}" font-size="9" font-family="IBM Plex Mono" fill="#111">#${12 + i}</text>`).join('') +
           `<line x1="340" y1="4" x2="340" y2="80" stroke="#ff5d5d" stroke-dasharray="5 4" stroke-width="2"/>`;
         break;
-      case 'network': {
-        const n = [[30, 42], [120, 16], [120, 68], [210, 42], [300, 16], [300, 68], [380, 42]];
-        const e = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]];
-        const path = [[0, 1], [1, 3], [3, 5], [5, 6]];
-        p = e.map(([a, b]) => { const on = path.some(([x, y]) => x === a && y === b); return `<line x1="${n[a][0]}" y1="${n[a][1]}" x2="${n[b][0]}" y2="${n[b][1]}" stroke="${on ? '#3ee6c1' : '#2b3a44'}" stroke-width="${on ? 2.5 : 1.5}"/>`; }).join('') +
-          n.map(([x, y]) => `<rect x="${x - 9}" y="${y - 7}" width="18" height="14" rx="3" fill="#11171c" stroke="#6b7a85"/>`).join('');
+      case 'icd': {
+        let d = ''; for (let i = 0; i < 70; i++) { const x = 30 + ((i * 53) % 340), y = 42 + Math.sin(i * 1.7) * 14 + Math.cos(i * .7) * 6; d += `<circle cx="${x}" cy="${y.toFixed(1)}" r="2.2" fill="rgba(169,182,191,.6)"/>`; }
+        p = `<rect x="20" y="18" width="360" height="48" fill="rgba(62,230,193,.07)"/>` + d + [[60, 8], [210, 76], [330, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#ff5d5d"/>`).join('');
         break; }
-      case 'plc':
-        p = `<line x1="8" y1="8" x2="8" y2="76" stroke="#6b7a85" stroke-width="3"/><line x1="392" y1="8" x2="392" y2="76" stroke="#6b7a85" stroke-width="3"/>
-          <path d="M8 34 H90 M110 34 H200 M220 34 H300 M330 34 H392" stroke="#3ee6c1" stroke-width="2.5" fill="none"/>
-          <path d="M90 20 V48 M110 20 V48 M200 20 V48 M220 20 V48 M196 50 L224 18" stroke="#e8eef2" stroke-width="2.5" fill="none"/>
-          <path d="M308 20 A16 16 0 0 0 308 48 M322 20 A16 16 0 0 1 322 48" stroke="#3ee6c1" stroke-width="2.5" fill="none"/>
-          <text x="40" y="70" font-size="10" font-family="IBM Plex Mono" fill="#6b7a85">01 06 20 01 01 C2 ·· CRC</text>`;
+      case 'educontrol':
+        p = `<rect x="150" y="18" width="100" height="48" rx="8" fill="#0a0d10" stroke="#ffb547"/><text x="200" y="40" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" fill="#a9b6bf">🔒 #42</text><text x="200" y="56" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" fill="#3ee6c1">$100.000</text>
+          <path d="M20 30 H140 M260 54 H380" stroke="#3ee6c1" stroke-width="2"/><path d="M380 30 H260" stroke="#2b3a44" stroke-width="2" stroke-dasharray="4 4"/><text x="20" y="22" font-size="10" font-family="IBM Plex Mono" fill="#6b7a85">FOR UPDATE</text>`;
         break;
-      case 'ar-game':
-        p = `<line x1="200" y1="42" x2="140" y2="18" stroke="#6b7a85" stroke-width="4"/><line x1="200" y1="42" x2="262" y2="20" stroke="#6b7a85" stroke-width="4"/><line x1="200" y1="42" x2="160" y2="72" stroke="#6b7a85" stroke-width="4"/><line x1="200" y1="42" x2="248" y2="70" stroke="#6b7a85" stroke-width="3"/>
-          <circle cx="140" cy="18" r="11" fill="#ff5d5d"/><circle cx="262" cy="20" r="12" fill="#5aa9ff"/><circle cx="160" cy="72" r="11" fill="#8c9aa5"/><circle cx="248" cy="70" r="7" fill="#e8eef2"/><circle cx="200" cy="42" r="13" fill="#ffb547"/>
-          <line x1="320" y1="6" x2="320" y2="78" stroke="#2b3a44" stroke-dasharray="3 4"/>`;
+      case 'stream':
+        p = [0, 1, 2, 3, 4].map(i => `<rect x="250" y="${8 + i * 14}" width="${[110, 70, 130, 40, 90][i]}" height="9" fill="${['#ffb547', '#3ee6c1', '#5aa9ff', '#b18cff', '#ff8a5c'][i]}"/>`).join('') +
+          `<rect x="100" y="16" width="110" height="52" rx="7" fill="#0a0d10" stroke="#ffb547"/><text x="155" y="46" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" fill="#a9b6bf">Kafka</text>` +
+          [20, 40, 60, 80].map((x, i) => `<rect x="${x - 10}" y="${30 + (i % 2) * 14}" width="8" height="8" fill="${['#ffb547', '#3ee6c1', '#5aa9ff', '#b18cff'][i]}"/>`).join('');
+        break;
+      case 'odonto':
+        p = ['Pend.', 'Conf.', 'Aten.', 'OK'].map((s, i) => `<rect x="${10 + i * 98}" y="26" width="82" height="32" rx="${i === 3 ? 16 : 7}" fill="#0a0d10" stroke="${i === 1 ? '#ffb547' : '#2b3a44'}"/><text x="${51 + i * 98}" y="46" text-anchor="middle" font-size="11" font-family="IBM Plex Mono" fill="#a9b6bf">${s}</text>`).join('') +
+          `<path d="M92 42 H108 M190 42 H206 M288 42 H304" stroke="#3ee6c1" stroke-width="2"/>`;
         break;
       default: {
-        const items = id === 'event' ? ['React', 'NestJS', 'PostgreSQL'] : id === 'nexora' ? ['KMP', 'Android', 'SwiftUI'] : ['LoRaWAN', 'Server', 'LSTM'];
+        const items = id === 'event' ? ['React 19', 'NestJS', 'PostgreSQL'] : ['KMP', 'Android', 'SwiftUI'];
         p = items.map((s, i) => `<rect x="${12 + i * 132}" y="24" width="112" height="36" rx="7" fill="#0a0d10" stroke="${i === 1 ? '#ffb547' : '#2b3a44'}"/><text x="${68 + i * 132}" y="46" text-anchor="middle" font-size="12" font-family="IBM Plex Mono" fill="#a9b6bf">${s}</text>`).join('') +
           `<path d="M124 42 H144 M256 42 H276" stroke="#3ee6c1" stroke-width="2"/>`;
       }
     }
-    return `<svg class="viz" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${p}</svg>`;
+    return `<svg class="viz" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${p}</svg>`;
   }
 
   /* ---------------- Projects ---------------- */
@@ -115,7 +110,7 @@
         <p>${tx(p.summary)}</p>
         ${cardViz(p.id)}
         <div class="chips">${p.stack.slice(0, 5).map(s => `<span class="pill">${s}</span>`).join('')}</div>
-        <div class="open"><span>${t('work.open')}</span><span class="arr">→</span></div>
+        <div class="open"><span>${t('work.open')} <span class="gh">· ${(p.repos || [p.repo]).length > 1 ? (p.repos.length + ' repos') : 'github/' + p.repo}</span></span><span class="arr">→</span></div>
       </button>`).join('');
     $$('#projectGrid .card').forEach(c => {
       c.addEventListener('click', () => openCase(c.dataset.id));
@@ -190,6 +185,7 @@
       <p class="case-kind">${tx(p.kind)}</p>
       <h2 class="case-title" id="caseTitle">${tx(p.title)}</h2>
       <p class="case-summary">${tx(p.summary)}</p>
+      <div class="case-links">${(p.repos || [p.repo]).map((r, i, a) => `<a class="repo-btn" href="${S.contact.repoBase}${r}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> ${a.length > 1 ? r : t('case.repo')} ↗</a>`).join('')}</div>
       ${p.demo ? `<div class="demo-box"><div class="panel-head"><span class="tag">▶ ${t('case.demo')}</span><span class="panel-leds"><i></i><i></i><i class="on"></i></span></div><div id="demoMount"></div>${p.demoNote ? `<p class="demo-note">${tx(p.demoNote)}</p>` : ''}</div>` : ''}
       <div class="case-grid">
         <section><h4>${t('case.problem')}</h4><p>${tx(p.problem)}</p></section>
@@ -227,6 +223,7 @@
     const sec = [['work', 'nav.work'], ['skills', 'nav.skills'], ['path', 'nav.path'], ['contact', 'nav.contact']];
     return [
       ...S.projects.map(p => ({ label: tx(p.title), hint: t('palette.open') + ' · ' + p.code, run: () => openCase(p.id) })),
+      ...S.projects.map(p => ({ label: 'github.com/stdiego/' + p.repo, hint: 'repo ↗', run: () => window.open(S.contact.repoBase + p.repo, '_blank') })),
       ...sec.map(([id, k]) => ({ label: t(k), hint: t('palette.go'), run: () => $('#' + id).scrollIntoView({ behavior: 'smooth' }) })),
       { label: t('hero.cta2'), hint: t('palette.act'), run: () => window.open(S.contact.cv, '_blank') },
       { label: t('contact.copy'), hint: t('palette.act'), run: copyMail },
@@ -288,6 +285,7 @@
       '<b>whoami</b>      ' + (lang === 'es' ? 'quién soy' : 'who I am'),
       '<b>projects</b>    ' + (lang === 'es' ? 'lista de proyectos' : 'project list'),
       '<b>open</b> &lt;n&gt;    ' + (lang === 'es' ? 'abre el proyecto n' : 'open project n'),
+      '<b>repo</b> &lt;n&gt;    ' + (lang === 'es' ? 'abre el repositorio del proyecto n' : 'open project n repository'),
       '<b>skills</b>      ' + (lang === 'es' ? 'stack técnico' : 'tech stack'),
       '<b>contact</b>     ' + (lang === 'es' ? 'datos de contacto' : 'contact details'),
       '<b>cv</b>          ' + (lang === 'es' ? 'descarga el CV' : 'download CV'),
@@ -298,7 +296,8 @@
     whoami: () => lang === 'es'
       ? 'Diego Fernando Tulcán Silva — Ingeniería en Automática Industrial (Unicauca, último semestre) + Ingeniería de Sistemas (USC). Docente de Tecnología y Robótica en Popayán.'
       : 'Diego Fernando Tulcán Silva — Industrial Automation Engineering (Unicauca, final semester) + Systems Engineering (USC). Technology & Robotics teacher in Popayán.',
-    projects: () => S.projects.map((p, i) => `<b>${String(i + 1).padStart(2, ' ')}</b>  ${p.code.padEnd(9, ' ')} ${tx(p.title)}`).join('<br>'),
+    projects: () => S.projects.map((p, i) => `<b>${String(i + 1).padStart(2, ' ')}</b>  ${p.code.padEnd(10, ' ')} ${tx(p.title)} <a href="${S.contact.repoBase}${p.repo}" target="_blank" rel="noopener">[repo]</a>`).join('<br>'),
+    repo: (a) => { const p = S.projects[parseInt(a, 10) - 1]; if (!p) return '<span class="err">usage: repo 1-' + S.projects.length + '</span>'; window.open(S.contact.repoBase + p.repo, '_blank'); return `<span class="ok">↗ github.com/stdiego/${p.repo}</span>`; },
     ls: () => termCmds.projects(),
     open: (a) => { const n = parseInt(a, 10); const p = S.projects[n - 1] || S.projects.find(x => x.id === a || norm(x.code) === norm(a || '')); if (!p) return ['<span class="err">usage: open 1-' + S.projects.length + '</span>']; openCase(p.id); return `<span class="ok">→ ${tx(p.title)}</span>`; },
     skills: () => S.skills.map(g => `<b>${g[lang]}</b>: ${g.items.join(', ')}`).join('<br>'),

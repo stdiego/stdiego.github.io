@@ -383,11 +383,11 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .arrow { display: grid; place-items: center; color: var(--ink-3); font: 600 14px var(--f-mono); position: relative; overflow: hidden; }
 .arch-info { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border: 1px dashed var(--line-2); font-size: 14px; color: var(--ink-2); min-height: 48px; }
 .flow { display: flex; align-items: center; gap: 0; overflow-x: auto; padding: 6px 0; }
-.flow .node { min-width: 130px; }
-.flow .link { flex: 0 0 46px; height: 2px; background: var(--line-2); position: relative; overflow: visible; }
+.flow .node { min-width: 0; }
+.flow .link { flex: 0 0 26px; height: 2px; background: var(--line-2); position: relative; overflow: visible; }
 .flow .link::after { content: ""; position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px var(--teal); animation: packet 1.6s linear infinite; }
 .flow .link:nth-child(4)::after { animation-delay: .4s; } .flow .link:nth-child(6)::after { animation-delay: .8s; } .flow .link:nth-child(8)::after { animation-delay: 1.2s; }
-@keyframes packet { from { left: 0; opacity: 0 } 15% { opacity: 1 } 85% { opacity: 1 } to { left: 38px; opacity: 0 } }
+@keyframes packet { from { left: 0; opacity: 0 } 15% { opacity: 1 } 85% { opacity: 1 } to { left: calc(100% - 8px); opacity: 0 } }
 
 /* POS phone */
 .pos-wrap { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
@@ -464,3 +464,26 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* API playground / race / logs */
+.api-log { margin: 12px 0 0; padding: 12px 14px; min-height: 84px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font: 500 12px/1.6 var(--f-mono); color: var(--ink-2); white-space: pre-wrap; overflow: auto; }
+.api-log .ok { color: var(--teal); } .api-log .err { color: var(--red); } .api-log .dim { color: var(--ink-3); } .api-log .cmd { color: var(--ink); }
+.api-log .cmd::before { content: "$ "; color: var(--amber); }
+.mini.ep { text-align: left; }
+.m-GET { color: var(--teal); } .m-POST { color: var(--amber); } .m-PATCH { color: var(--violet); } .m-DELETE { color: var(--red); }
+.race { display: grid; grid-template-columns: 1fr .8fr 1fr; gap: 12px; margin-top: 14px; }
+.lane { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 12px; min-height: 210px; }
+.lane h5 { margin: 0 0 8px; font: 600 11px var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.lane ol { margin: 0; padding-left: 18px; font: 500 12px/1.5 var(--f-mono); color: var(--ink-2); }
+.lane li { margin-bottom: 6px; animation: rise .35s var(--ease) both; opacity: 0; transform: translateY(6px); }
+.lane li.ok { color: var(--teal); } .lane li.err { color: var(--red); } .lane li.warn { color: var(--amber); } .lane li.wait { color: var(--ink-3); }
+.lane.db { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.saldo { font: 700 28px var(--f-display); color: var(--ink); transition: color .3s; }
+.saldo.bad { color: var(--red); }
+.lane.db small { font: 500 12px var(--f-mono); color: var(--amber); min-height: 18px; }
+.case-links { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 26px; }
+.repo-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--panel); font: 600 13px var(--f-mono); color: var(--ink); transition: all .2s; }
+.repo-btn:hover { border-color: var(--teal); color: var(--teal); }
+.repo-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.card .gh { font: 500 11px var(--f-mono); color: var(--ink-3); }
+@media (max-width: 720px) { .race { grid-template-columns: 1fr; } .lane { min-height: 0; } }

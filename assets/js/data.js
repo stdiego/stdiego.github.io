@@ -12,7 +12,8 @@ window.SITE = {
     linkedin: 'https://www.linkedin.com/in/diegotulcan',
     github: 'https://github.com/stdiego',
     credly: 'https://www.credly.com/users/diego-fernando-tulcan-silva',
-    cv: 'CV_Diego_Tulcan_ATS_2026.pdf'
+    cv: 'CV_Diego_Tulcan_ATS_2026.pdf',
+    repoBase: 'https://github.com/stdiego/'
   },
 
   /* ---------------------------------------------------------------------
@@ -21,391 +22,356 @@ window.SITE = {
      --------------------------------------------------------------------- */
   projects: [
     {
-      id: 'mpc',
-      code: 'MPC-957',
-      domains: ['control', 'ai'],
+      id: 'robot',
+      code: 'ROS2-FR5',
+      repo: 'ROS2-Guia9',
+      domains: ['control'],
       featured: true,
-      kind: { es: 'Investigación · Maestría en Automática', en: 'Research · MSc in Automation' },
-      title: {
-        es: 'Control predictivo (MPC) para la fermentación del almidón agrio de yuca',
-        en: 'Model Predictive Control (MPC) for cassava sour-starch fermentation'
-      },
+      kind: { es: 'Robótica · ROS 2 Humble', en: 'Robotics · ROS 2 Humble' },
+      title: { es: 'Control seguro y trayectorias del robot colaborativo Fairino FR5 en ROS 2', en: 'Safe control and trajectories for the Fairino FR5 collaborative robot in ROS 2' },
       summary: {
-        es: 'Propuesta de investigación para hacer reproducible la acidificación de un proceso artesanal del Cauca, usando la temperatura como variable manipulada.',
-        en: 'Research proposal to make the acidification of an artisanal Cauca process reproducible, using temperature as the manipulated variable.'
+        es: 'Workspace ROS 2 para mover un brazo industrial real: cinemática inversa analítica, trayectorias circulares y rutas enseñadas a mano, todo pasando por un puente de seguridad.',
+        en: 'ROS 2 workspace to drive a real industrial arm: analytical inverse kinematics, circular trajectories and hand-taught paths, all routed through a safety bridge.'
       },
       problem: {
-        es: 'La fermentación espontánea del almidón agrio depende del clima: cada lote acidifica a un ritmo distinto y la calidad final (capacidad de expansión) varía entre productores.',
-        en: 'Spontaneous sour-starch fermentation depends on the weather: every batch acidifies at a different rate and final quality (expansion capacity) varies between producers.'
+        es: 'En el laboratorio de la Universidad del Cauca, un comando mal calculado puede mover el robot FR5 fuera de su zona segura. Los nodos de trayectoria no debían hablar directo con el controlador.',
+        en: 'In the Universidad del Cauca lab, a badly computed command can move the FR5 robot out of its safe zone. Trajectory nodes must never talk directly to the controller.'
       },
       approach: {
         es: [
-          'Identificación experimental del modelo dinámico temperatura → pH.',
-          'Trayectoria de referencia construida a partir de al menos 5 lotes sin control.',
-          'MPC con restricciones sobre la temperatura, validado en simulación ROS 2 y luego a escala de laboratorio.',
-          'Instrumentación propia con ESP32 y sensores de pH y temperatura.',
-          'Acidez titulable y capacidad de expansión como verificación de calidad.'
+          'Arquitectura en capas: nodos de trayectoria → puente de seguridad (an5_puente) → driver oficial fr_ros2 → robot por TCP.',
+          'El puente valida cada comando: velocidad máxima, salto articular máximo, límites articulares y caja de trabajo 3D visible en RViz.',
+          'Modelo DH del FR5 con cinemática inversa analítica de 8 ramas, calibrada para una herramienta de 100 mm.',
+          'Trayectorias predefinidas (home, círculo en el plano XZ, cuadrado) y flujo de enseñanza manual: capturar → procesar/suavizar → reproducir.',
+          'Simulador propio (puente_falso.py) para ensayar sin robot e inyectar fallas que validan los mecanismos de seguridad.'
         ],
         en: [
-          'Experimental identification of the temperature → pH dynamic model.',
-          'Reference trajectory built from at least 5 uncontrolled batches.',
-          'Constrained MPC on temperature, validated in a ROS 2 simulation and then at lab scale.',
-          'Custom instrumentation with ESP32 plus pH and temperature sensors.',
-          'Titratable acidity and expansion capacity as quality verification.'
+          'Layered architecture: trajectory nodes → safety bridge (an5_puente) → official fr_ros2 driver → robot over TCP.',
+          'The bridge validates every command: max speed, max joint jump, joint limits and a 3D work box shown in RViz.',
+          'FR5 DH model with 8-branch analytical inverse kinematics, calibrated for a 100 mm tool.',
+          'Predefined trajectories (home, circle in the XZ plane, square) and a hand-teaching flow: capture → process/smooth → replay.',
+          'Custom simulator (puente_falso.py) to rehearse without the robot and inject faults that test the safety mechanisms.'
         ]
       },
       outcome: {
-        es: 'Anteproyecto presentado a la Convocatoria 957 de Minciencias (Universidad del Cauca). Los datos de la simulación también alimentan un análisis CRISP-DM por fases.',
-        en: 'Proposal submitted to Minciencias Call 957 (Universidad del Cauca). Simulation data also feeds a phase-by-phase CRISP-DM analysis.'
+        es: 'Trayectorias registradas en el robot real (círculos de 30 mm y 3 mm, ruta manual de 75 muestras) y guía de laboratorio paso a paso.',
+        en: 'Trajectories recorded on the real robot (30 mm and 3 mm circles, 75-sample hand path) and a step-by-step lab guide.'
       },
-      stack: ['MPC', 'System Identification', 'MATLAB', 'ROS 2', 'ESP32', 'Python', 'CRISP-DM'],
-      demo: 'mpc',
+      stack: ['ROS 2', 'Python', 'Inverse kinematics', 'RViz', 'Robótica industrial', 'Linux'],
+      demo: 'robot',
       demoNote: {
-        es: 'Simulación ilustrativa con un modelo simplificado; no son datos experimentales.',
-        en: 'Illustrative simulation with a simplified model; not experimental data.'
+        es: 'Brazo planar simplificado. Inyecta una falla y observa cómo el puente de seguridad rechaza el comando.',
+        en: 'Simplified planar arm. Inject a fault and watch the safety bridge reject the command.'
       }
     },
     {
-      id: 'ar-game',
-      code: 'TG-AR',
-      domains: ['software', 'ai'],
+      id: 'vision',
+      code: 'CV-YOLO',
+      repo: 'bananas',
+      domains: ['ai'],
       featured: true,
-      kind: { es: 'Trabajo de grado · Ing. Automática Industrial', en: 'Undergraduate thesis · Industrial Automation Eng.' },
-      title: {
-        es: 'Juego serio móvil con Realidad Aumentada para enseñar estereoquímica',
-        en: 'Mobile AR serious game for teaching stereochemistry'
-      },
+      kind: { es: 'Visión por computador', en: 'Computer vision' },
+      title: { es: 'Contador de bananos por maduración con YOLO11 + ByteTrack', en: 'Banana ripeness counter with YOLO11 + ByteTrack' },
       summary: {
-        es: 'App Unity + Vuforia con mascota virtual y un lazo realimentado que ajusta la dificultad según el desempeño del estudiante.',
-        en: 'Unity + Vuforia app with a virtual pet and a feedback loop that tunes difficulty to each student\'s performance.'
+        es: 'App web en Streamlit que detecta bananos, los sigue entre cuadros y cuenta cuántos de cada estado de maduración cruzan una línea, desde video o cámara en vivo.',
+        en: 'Streamlit web app that detects bananas, tracks them across frames and counts how many of each ripeness stage cross a line, from video or live camera.'
       },
       problem: {
-        es: 'Visualizar moléculas en 3D y distinguir enantiómeros (R/S) es uno de los puntos más difíciles para estudiantes universitarios de química.',
-        en: 'Visualising molecules in 3D and telling enantiomers (R/S) apart is one of the hardest topics for university chemistry students.'
+        es: 'Contar fruta en movimiento por estado de maduración: si solo se detecta cuadro a cuadro, el mismo banano se cuenta muchas veces y su clase "parpadea".',
+        en: 'Counting moving fruit by ripeness: frame-by-frame detection counts the same banana many times and its class "flickers".'
       },
       approach: {
         es: [
-          'Visualización 3D híbrida: pantalla + Realidad Aumentada sobre marcadores (Vuforia).',
-          'Mascota virtual como hilo conductor de la motivación.',
-          'Ajuste adaptativo de dificultad: un lazo de control cuya realimentación es el desempeño del jugador.',
-          'Registro de datos de desempeño para análisis.',
-          'Evaluación con SUS (usabilidad), IMI (motivación intrínseca) y el comportamiento del mecanismo adaptativo.'
+          'Detector YOLO11n entrenado en Colab con 6 clases: unripe, freshunripe, freshripe, ripe, overripe y rotten.',
+          'Seguimiento con ByteTrack o BoT-SORT; ByteTrack recupera cajas de baja confianza (0,1–0,25) en su segunda asociación.',
+          'La clase final de cada banano se decide por voto mayoritario a lo largo de su trayectoria.',
+          'Dos modos: subir video (descarga el video anotado y los CSV) y cámara en vivo por WebRTC.',
+          'Línea de conteo configurable en posición y dirección; desplegable en Streamlit Community Cloud.'
         ],
         en: [
-          'Hybrid 3D visualisation: screen + marker-based Augmented Reality (Vuforia).',
-          'Virtual pet as the motivational thread.',
-          'Adaptive difficulty: a control loop whose feedback is player performance.',
-          'Performance data logging for analysis.',
-          'Evaluation with SUS (usability), IMI (intrinsic motivation) and the behaviour of the adaptive mechanism.'
+          'YOLO11n detector trained on Colab with 6 classes: unripe, freshunripe, freshripe, ripe, overripe and rotten.',
+          'Tracking with ByteTrack or BoT-SORT; ByteTrack recovers low-confidence boxes (0.1–0.25) in its second association.',
+          'Each banana\'s final class is decided by majority vote along its track.',
+          'Two modes: video upload (download annotated video and CSVs) and live camera over WebRTC.',
+          'Configurable counting line position and direction; deployable on Streamlit Community Cloud.'
         ]
       },
       outcome: {
-        es: 'Anteproyecto en revisión (versión 6) en la Universidad del Cauca.',
-        en: 'Thesis proposal under review (version 6) at Universidad del Cauca.'
+        es: 'Aplicación funcional de detección, seguimiento y conteo con exportación de resultados.',
+        en: 'Working detection, tracking and counting app with result export.'
       },
-      stack: ['Unity', 'C#', 'Vuforia AR', 'Blender', 'Game Design', 'UX research'],
-      demo: 'molecule',
+      stack: ['Python', 'YOLO11', 'ByteTrack', 'Ultralytics', 'OpenCV', 'Streamlit', 'WebRTC'],
+      demo: 'tracking',
       demoNote: {
-        es: 'Arrastra para rotar. Ácido láctico: el carbono quiral se clasifica R o S por reglas CIP.',
-        en: 'Drag to rotate. Lactic acid: the chiral carbon is classified R or S using CIP rules.'
-      }
-    },
-    {
-      id: 'plc',
-      code: 'PLC-58',
-      domains: ['control', 'networks'],
-      featured: true,
-      kind: { es: 'Automatización industrial', en: 'Industrial automation' },
-      title: {
-        es: 'PLC M-Duino 58+ controlando variadores PowerFlex 4M por Modbus RTU',
-        en: 'M-Duino 58+ PLC driving PowerFlex 4M VFDs over Modbus RTU'
-      },
-      summary: {
-        es: 'Integración de PLC industrial, variadores de frecuencia y encoder sobre un bus RS-485.',
-        en: 'Industrial PLC, variable-frequency drives and encoder integrated over an RS-485 bus.'
-      },
-      problem: {
-        es: 'Arrancar, detener y regular la velocidad de motores trifásicos desde un PLC de bajo costo, con medición real de velocidad.',
-        en: 'Start, stop and regulate three-phase motor speed from a low-cost PLC, with real speed measurement.'
-      },
-      approach: {
-        es: [
-          'Configuración del M-Duino 58+ como maestro Modbus RTU sobre RS-485.',
-          'Parametrización de los PowerFlex 4M como esclavos: palabra de comando y referencia de frecuencia.',
-          'Lectura de encoder para cerrar el lazo de velocidad.',
-          'Lógica de arranque/paro con enclavamiento.'
-        ],
-        en: [
-          'M-Duino 58+ configured as Modbus RTU master over RS-485.',
-          'PowerFlex 4M drives parameterised as slaves: command word and frequency reference.',
-          'Encoder reading to close the speed loop.',
-          'Start/stop logic with seal-in.'
-        ]
-      },
-      outcome: {
-        es: 'Trabajo sostenido en automatización con PLC, comunicaciones industriales e integración de campo.',
-        en: 'Sustained work on PLC automation, industrial communications and field integration.'
-      },
-      stack: ['PLC', 'Modbus RTU', 'RS-485', 'VFD', 'Encoder', 'Ladder', 'Arduino/C++'],
-      demo: 'plc',
-      demoNote: {
-        es: 'Pulsa START/STOP y mueve la referencia: se genera la trama Modbus RTU real con su CRC-16.',
-        en: 'Press START/STOP and move the reference: the real Modbus RTU frame is built with its CRC-16.'
+        es: 'Simulación del principio: las cajas punteadas son la predicción del tracker mientras el banano está oculto.',
+        en: 'Simulation of the principle: dashed boxes are the tracker\'s prediction while the banana is hidden.'
       }
     },
     {
       id: 'event',
       code: 'WEB-EVT',
+      repo: 'Proyecto-Eventos',
       domains: ['software'],
-      featured: true,
+      featured: false,
       kind: { es: 'Desarrollo full-stack', en: 'Full-stack development' },
-      title: { es: 'EventUniCauca — plataforma de gestión de eventos académicos', en: 'EventUniCauca — academic event management platform' },
+      title: { es: 'Plataforma de gestión de eventos académicos (React 19 + NestJS)', en: 'Academic event management platform (React 19 + NestJS)' },
       summary: {
-        es: 'Aplicación web full-stack para gestionar eventos académicos de la Universidad del Cauca.',
-        en: 'Full-stack web application to manage academic events at Universidad del Cauca.'
+        es: 'Aplicación full-stack para publicar seminarios, talleres y conferencias, gestionar inscripciones y controlar la asistencia, con roles y autenticación JWT.',
+        en: 'Full-stack app to publish seminars, workshops and conferences, manage registrations and track attendance, with roles and JWT authentication.'
       },
       problem: {
-        es: 'La organización de eventos académicos se gestionaba de forma dispersa, sin un sistema único para publicarlos y administrarlos.',
-        en: 'Academic events were managed in a scattered way, without a single system to publish and administer them.'
+        es: 'La organización de eventos académicos en la Universidad del Cauca se manejaba de forma dispersa, sin control de cupos ni de asistencia.',
+        en: 'Academic events at Universidad del Cauca were managed in a scattered way, without capacity or attendance control.'
       },
       approach: {
         es: [
-          'API REST modular con NestJS (TypeScript).',
-          'Modelo relacional en PostgreSQL.',
-          'Frontend en React con Tailwind CSS v4.',
-          'Depuración extensiva, implementación de funcionalidades y documentación técnica completa.'
+          'Backend NestJS + TypeORM sobre PostgreSQL, con documentación Swagger interactiva.',
+          'Autenticación JWT y dos roles: participante y administrador.',
+          'API REST: eventos (CRUD con cupo), inscripciones, "mis inscripciones", inscritos por evento, estadísticas y marcado de asistencia.',
+          'Frontend React 19 + Tailwind CSS v4 + Vite.'
         ],
         en: [
-          'Modular REST API with NestJS (TypeScript).',
-          'Relational model in PostgreSQL.',
-          'React frontend with Tailwind CSS v4.',
-          'Extensive debugging, feature implementation and full technical documentation.'
+          'NestJS + TypeORM backend on PostgreSQL, with interactive Swagger docs.',
+          'JWT authentication and two roles: participant and administrator.',
+          'REST API: events (CRUD with capacity), registrations, "my registrations", attendees per event, statistics and attendance marking.',
+          'React 19 + Tailwind CSS v4 + Vite frontend.'
         ]
       },
       outcome: {
-        es: 'Plataforma funcional con arquitectura en capas y documentación técnica.',
-        en: 'Working platform with layered architecture and technical documentation.'
+        es: 'El repositorio con más historia del grupo: 21 commits, backend y frontend separados y documentación de la API.',
+        en: 'The repository with the longest history in this set: 21 commits, separate backend and frontend, and API docs.'
       },
-      stack: ['NestJS', 'TypeScript', 'PostgreSQL', 'React', 'Tailwind CSS v4', 'REST'],
+      stack: ['NestJS', 'TypeORM', 'PostgreSQL', 'JWT', 'React', 'Tailwind CSS v4', 'Vite', 'Swagger'],
       demo: 'arch'
+    },
+    {
+      id: 'icd',
+      code: 'DATA-ICD',
+      repo: 'ICD-SOIL',
+      domains: ['ai', 'data'],
+      featured: false,
+      kind: { es: 'Ciencia de datos · Concurso 2025', en: 'Data science · 2025 contest' },
+      title: { es: 'ICD Soil — índice de calidad del dato para suelos agrícolas de Colombia', en: 'ICD Soil — data quality index for Colombian agricultural soils' },
+      summary: {
+        es: 'Plataforma analítica sobre datos abiertos de laboratorio de suelos: detecta anomalías, mide la confiabilidad de cada variable y la visualiza por región.',
+        en: 'Analytics platform on open soil-lab data: it detects anomalies, measures how reliable each variable is and maps it by region.'
+      },
+      problem: {
+        es: 'Los resultados de análisis de suelos en datos.gov.co tienen registros incompletos, valores extremos e inconsistencias, y así es difícil confiar en ellos para decidir la fertilización.',
+        en: 'Soil-analysis results on datos.gov.co have incomplete records, extreme values and inconsistencies, which makes them hard to trust for fertilisation decisions.'
+      },
+      approach: {
+        es: [
+          'Limpieza, normalización y validación de la base oficial de datos.gov.co.',
+          'Detección de anomalías con Isolation Forest y métricas estadísticas.',
+          'Modelos de regresión multivariable por variable para evaluar coherencia (scikit-learn).',
+          'Pronóstico temporal con Holt-Winters (statsmodels).',
+          'Índice de Calidad del Dato (ICD) de 0 a 1 por variable y región, con mapas y rankings en Streamlit.'
+        ],
+        en: [
+          'Cleaning, normalisation and validation of the official datos.gov.co dataset.',
+          'Anomaly detection with Isolation Forest and statistical metrics.',
+          'Per-variable multivariate regression models to check consistency (scikit-learn).',
+          'Time-series forecasting with Holt-Winters (statsmodels).',
+          'Data Quality Index (ICD) from 0 to 1 per variable and region, with maps and rankings in Streamlit.'
+        ]
+      },
+      outcome: {
+        es: 'Proyecto para el Concurso Datos al Ecosistema 2025, con 30 commits, notebooks, modelos y exportables.',
+        en: 'Project for the Datos al Ecosistema 2025 contest, with 30 commits, notebooks, models and exports.'
+      },
+      stack: ['Python', 'pandas', 'scikit-learn', 'Isolation Forest', 'statsmodels', 'GeoPandas', 'Plotly', 'Streamlit'],
+      demo: 'icd',
+      demoNote: {
+        es: 'Datos sintéticos. El puntaje de anomalía usa la distancia robusta a la mediana (MAD), una versión simplificada de la idea.',
+        en: 'Synthetic data. The anomaly score uses robust distance to the median (MAD), a simplified version of the idea.'
+      }
+    },
+    {
+      id: 'educontrol',
+      code: 'API-EDU',
+      repo: 'educontrol',
+      domains: ['software', 'data'],
+      featured: false,
+      kind: { es: 'Backend · Arquitectura', en: 'Backend · Architecture' },
+      title: { es: 'EduControl — API de pagos escolares con FastAPI y PostgreSQL', en: 'EduControl — school payments API with FastAPI and PostgreSQL' },
+      summary: {
+        es: 'MVP para gestionar obligaciones y pagos de una institución educativa: transacciones ACID, bloqueo de filas, RBAC y auditoría inmutable.',
+        en: 'MVP to manage a school\'s fees and payments: ACID transactions, row locking, RBAC and an immutable audit log.'
+      },
+      problem: {
+        es: 'Con dinero de por medio no se permiten errores de redondeo, pagos que superen el saldo ni borrados sin rastro.',
+        en: 'When money is involved there is no room for rounding errors, payments that exceed the balance or deletions without a trace.'
+      },
+      approach: {
+        es: [
+          'Esquema relacional en 3FN (9 tablas + vista de saldos) con migraciones Alembic.',
+          'Valores monetarios en NUMERIC(12,2) y Decimal (float prohibido); el saldo siempre se calcula, nunca se guarda.',
+          'SELECT … FOR UPDATE al registrar o anular pagos para evitar condiciones de carrera.',
+          'RBAC con Administrador, Tesorero y Acudiente; cada acudiente solo ve a sus estudiantes.',
+          'Anulación lógica con justificación y bitácora de auditoría; JWT y bcrypt; PostgreSQL 16 en Docker Compose; pruebas automatizadas.'
+        ],
+        en: [
+          '3NF relational schema (9 tables + balance view) with Alembic migrations.',
+          'Money stored as NUMERIC(12,2) and Decimal (no floats); the balance is always computed, never stored.',
+          'SELECT … FOR UPDATE when registering or voiding payments to prevent race conditions.',
+          'RBAC with Administrator, Treasurer and Guardian; each guardian only sees their own students.',
+          'Soft voiding with mandatory justification and an audit log; JWT and bcrypt; PostgreSQL 16 on Docker Compose; automated tests.'
+        ]
+      },
+      outcome: {
+        es: 'Informe técnico de arquitectura más un prototipo funcional con API documentada en OpenAPI.',
+        en: 'Architecture technical report plus a working prototype with an OpenAPI-documented API.'
+      },
+      stack: ['FastAPI', 'SQLAlchemy', 'Alembic', 'PostgreSQL', 'Docker', 'JWT', 'pytest'],
+      demo: 'race',
+      demoNote: {
+        es: 'Dos cajeros cobran la misma obligación al mismo tiempo. Activa o desactiva el bloqueo de fila y compara.',
+        en: 'Two cashiers charge the same obligation at the same time. Toggle the row lock and compare.'
+      }
+    },
+    {
+      id: 'stream',
+      code: 'BIG-KAFKA',
+      repo: 'bigdata',
+      domains: ['data'],
+      featured: false,
+      kind: { es: 'Big Data · Tiempo real', en: 'Big Data · Real time' },
+      title: { es: 'Tráfico vehicular de peajes en tiempo real con Kafka y Spark Streaming', en: 'Real-time toll traffic with Kafka and Spark Streaming' },
+      summary: {
+        es: 'Pipeline de streaming sobre datos abiertos de la ANI: un productor Kafka publica los registros y Spark los agrega por peaje en ventanas de 5 minutos.',
+        en: 'Streaming pipeline on open ANI data: a Kafka producer publishes records and Spark aggregates them per toll in 5-minute windows.'
+      },
+      problem: {
+        es: 'Analizar el tráfico de los peajes del país a medida que llegan los datos, no en lotes al final del día.',
+        en: 'Analyse traffic at the country\'s tolls as the data arrives, not in end-of-day batches.'
+      },
+      approach: {
+        es: [
+          'Productor en Python (pandas + kafka-python) que descarga, limpia y publica el dataset "Tráfico Vehicular ANI" como JSON.',
+          'Topic trafico_vehicular en Apache Kafka coordinado por Zookeeper.',
+          'Spark Structured Streaming consume el topic y calcula el total de vehículos por peaje en ventanas de 5 minutos.'
+        ],
+        en: [
+          'Python producer (pandas + kafka-python) that downloads, cleans and publishes the "Tráfico Vehicular ANI" dataset as JSON.',
+          'trafico_vehicular topic on Apache Kafka coordinated by Zookeeper.',
+          'Spark Structured Streaming consumes the topic and computes total vehicles per toll in 5-minute windows.'
+        ]
+      },
+      outcome: {
+        es: 'Pipeline de extremo a extremo documentado, con instrucciones de configuración y ejecución.',
+        en: 'Documented end-to-end pipeline with setup and run instructions.'
+      },
+      stack: ['Apache Kafka', 'Apache Spark', 'Python', 'pandas', 'Streaming', 'Datos abiertos'],
+      demo: 'stream',
+      demoNote: {
+        es: 'Simulación del flujo con valores aleatorios: no son datos reales de la ANI.',
+        en: 'Flow simulation with random values: not real ANI data.'
+      }
+    },
+    {
+      id: 'odonto',
+      code: 'ARQ-HEX',
+      repo: 'odontocitas-prototipo',
+      domains: ['software'],
+      featured: false,
+      kind: { es: 'Arquitectura de software', en: 'Software architecture' },
+      title: { es: 'OdontoCitas — agenda odontológica con arquitectura hexagonal', en: 'OdontoCitas — dental scheduling with hexagonal architecture' },
+      summary: {
+        es: 'Prototipo funcional para un consultorio de Cali: reserva en 3 pasos sin dobles citas, máquina de estados de la cita, ficha clínica y reportes.',
+        en: 'Working prototype for a dental office in Cali: 3-step booking with no double bookings, appointment state machine, clinical record and reports.'
+      },
+      problem: {
+        es: 'Un consultorio con 6 especialistas agendaba por WhatsApp y libreta: había cruces de horario, alrededor de un 22 % de ausentismo e historiales fragmentados.',
+        en: 'An office with 6 specialists booked via WhatsApp and a notebook: schedule clashes, around 22 % no-shows and fragmented records.'
+      },
+      approach: {
+        es: [
+          'Monolito modular en capas con arquitectura hexagonal (puertos y adaptadores), sin sobreingeniería.',
+          'Atributos de calidad trazados a la interfaz: confiabilidad (Unit of Work) y bloqueo inmediato de franjas.',
+          'Ciclo de vida de la cita: Pendiente → Confirmada → En atención → Atendida, o Cancelada / No asistió.',
+          'Odontograma rápido, exportación CSV y vista imprimible con métricas de asistencia.'
+        ],
+        en: [
+          'Layered modular monolith with hexagonal architecture (ports and adapters), avoiding over-engineering.',
+          'Quality attributes traced to the UI: reliability (Unit of Work) and immediate slot locking.',
+          'Appointment lifecycle: Pending → Confirmed → In care → Attended, or Cancelled / No-show.',
+          'Quick odontogram, CSV export and printable view with attendance metrics.'
+        ]
+      },
+      outcome: {
+        es: 'Prototipo interactivo que funciona 100 % en el navegador.',
+        en: 'Interactive prototype that runs 100 % in the browser.'
+      },
+      stack: ['JavaScript', 'Arquitectura hexagonal', 'Patrones de diseño', 'UX', 'HTML/CSS'],
+      demo: 'fsm',
+      demoNote: {
+        es: 'Solo se permiten las transiciones válidas de la máquina de estados.',
+        en: 'Only valid state-machine transitions are allowed.'
+      }
     },
     {
       id: 'nexora',
       code: 'APP-POS',
+      repo: 'NexoraPOSFInal',
+      repos: ['NexoraPOSFInal', 'App_Nexora', 'NexoraPOS'],
       domains: ['software'],
       featured: false,
       kind: { es: 'Móvil multiplataforma', en: 'Cross-platform mobile' },
       title: { es: 'Nexora POS — punto de venta en Kotlin Multiplatform, Android y SwiftUI', en: 'Nexora POS — point of sale in Kotlin Multiplatform, Android and SwiftUI' },
       summary: {
-        es: 'El mismo producto construido en tres stacks móviles, con persistencia local y varias iteraciones de diseño de interfaz.',
-        en: 'The same product built on three mobile stacks, with local persistence and several UI design iterations.'
+        es: 'El mismo producto construido en tres stacks móviles (tres repositorios), con persistencia local y varias iteraciones de diseño.',
+        en: 'The same product built on three mobile stacks (three repositories), with local persistence and several design iterations.'
       },
       problem: {
-        es: 'Los pequeños comercios necesitan un POS simple que funcione sin conexión y en el dispositivo que ya tienen.',
+        es: 'Los pequeños comercios necesitan un POS simple que funcione sin conexión en el dispositivo que ya tienen.',
         en: 'Small shops need a simple POS that works offline on the device they already own.'
       },
       approach: {
         es: [
-          'Versión Kotlin Multiplatform / Compose Multiplatform con UI compartida.',
-          'Versión Android nativa con base de datos Room.',
-          'Contraparte iOS en SwiftUI.',
-          'Rediseño visual: tema claro, colores planos y acentos vibrantes.'
+          'NexoraPOSFInal: Kotlin/Compose Multiplatform para Android, iOS y escritorio (JVM), con base de datos SQL (v3).',
+          'App_Nexora: versión Android nativa con Gradle (Kotlin DSL) y Room.',
+          'NexoraPOS: contraparte iOS en SwiftUI.',
+          'Rediseño visual con tema claro, colores planos y acentos vibrantes.'
         ],
         en: [
-          'Kotlin Multiplatform / Compose Multiplatform version with shared UI.',
-          'Native Android version with a Room database.',
-          'iOS counterpart in SwiftUI.',
-          'Visual redesign: light theme, flat colours and vibrant accents.'
+          'NexoraPOSFInal: Kotlin/Compose Multiplatform for Android, iOS and desktop (JVM), with a SQL database (v3).',
+          'App_Nexora: native Android version with Gradle (Kotlin DSL) and Room.',
+          'NexoraPOS: iOS counterpart in SwiftUI.',
+          'Visual redesign with a light theme, flat colours and vibrant accents.'
         ]
       },
       outcome: {
-        es: 'Tres implementaciones del mismo dominio: buena base para comparar arquitecturas móviles.',
-        en: 'Three implementations of the same domain: a solid basis for comparing mobile architectures.'
+        es: 'Tres implementaciones del mismo dominio, útiles para comparar arquitecturas móviles.',
+        en: 'Three implementations of the same domain, useful for comparing mobile architectures.'
       },
       stack: ['Kotlin', 'Compose Multiplatform', 'Android', 'Room', 'Swift', 'SwiftUI'],
       demo: 'pos',
       demoNote: { es: 'Toca los productos para armar una venta.', en: 'Tap products to build a sale.' }
-    },
-    {
-      id: 'vision',
-      code: 'CV-YOLO',
-      domains: ['ai', 'software'],
-      featured: false,
-      kind: { es: 'Visión por computador', en: 'Computer vision' },
-      title: { es: 'Conteo de bananos por maduración con YOLO11 + ByteTrack', en: 'Banana counting by ripeness with YOLO11 + ByteTrack' },
-      summary: {
-        es: 'Detector YOLO11n entrenado en Google Colab, con seguimiento multiobjeto ByteTrack para contar sin duplicados.',
-        en: 'YOLO11n detector trained on Google Colab, with ByteTrack multi-object tracking to count without duplicates.'
-      },
-      problem: {
-        es: 'Contar fruta en movimiento por estado de maduración: si solo se detecta cuadro a cuadro, el mismo banano se cuenta varias veces.',
-        en: 'Counting moving fruit by ripeness: frame-by-frame detection alone counts the same banana many times.'
-      },
-      approach: {
-        es: [
-          'Entrenamiento de YOLO11n con un dataset de maduración de bananos.',
-          'ByteTrack asocia detecciones de alta y baja confianza para mantener IDs estables, incluso con oclusiones.',
-          'Línea virtual de conteo por clase.',
-          'Presentación técnica con demostración en vivo.'
-        ],
-        en: [
-          'YOLO11n trained on a banana-ripeness dataset.',
-          'ByteTrack associates high- and low-confidence detections to keep stable IDs, even under occlusion.',
-          'Virtual counting line per class.',
-          'Technical presentation with live demo.'
-        ]
-      },
-      outcome: {
-        es: 'Aplicación funcional de detección, seguimiento y conteo.',
-        en: 'Working detection, tracking and counting application.'
-      },
-      stack: ['Python', 'YOLO11', 'ByteTrack', 'Ultralytics', 'OpenCV', 'Google Colab'],
-      demo: 'tracking',
-      demoNote: {
-        es: 'Simulación del principio: cajas punteadas = predicción del tracker durante una oclusión.',
-        en: 'Simulation of the principle: dashed boxes = tracker prediction during occlusion.'
-      }
-    },
-    {
-      id: 'inverter',
-      code: 'PWR-VFD',
-      domains: ['control'],
-      featured: false,
-      kind: { es: 'Electrónica de potencia', en: 'Power electronics' },
-      title: { es: 'Inversor trifásico SPWM y variador de frecuencia V/f', en: 'Three-phase SPWM inverter and V/f variable-frequency drive' },
-      summary: {
-        es: 'Diseño completo de la etapa AC-DC-AC para controlar un motor de inducción, con filtro LC y análisis armónico.',
-        en: 'Complete AC-DC-AC stage design to drive an induction motor, with LC filter and harmonic analysis.'
-      },
-      problem: {
-        es: 'Variar la velocidad de un motor de inducción manteniendo baja la distorsión armónica entregada a la carga.',
-        en: 'Vary induction-motor speed while keeping the harmonic distortion delivered to the load low.'
-      },
-      approach: {
-        es: [
-          'Modelo matemático del inversor y modulación SPWM unipolar y bipolar.',
-          'Diseño del filtro LC para llevar el THD por debajo del 5 %.',
-          'Análisis espectral por FFT en MATLAB/Simulink.',
-          'Lazo V/f y dimensionamiento de IGBTs; comportamiento del motor bajo distintas cargas.'
-        ],
-        en: [
-          'Inverter mathematical model and unipolar/bipolar SPWM modulation.',
-          'LC filter design to bring THD below 5 %.',
-          'FFT spectral analysis in MATLAB/Simulink.',
-          'V/f loop and IGBT sizing; motor behaviour under different loads.'
-        ]
-      },
-      outcome: {
-        es: 'Circuitos de potencia dimensionados, esquemas de control PWM y análisis completo del motor.',
-        en: 'Sized power circuits, PWM control schematics and a full motor analysis.'
-      },
-      stack: ['MATLAB', 'Simulink', 'SPWM', 'FFT', 'IGBT', 'V/f control', 'PSIM'],
-      demo: 'spwm',
-      demoNote: {
-        es: 'El THD se calcula en tu navegador con una DFT de la forma de onda generada.',
-        en: 'THD is computed in your browser with a DFT of the generated waveform.'
-      }
-    },
-    {
-      id: 'network',
-      code: 'NET-CCNP',
-      domains: ['networks'],
-      featured: true,
-      kind: { es: 'Redes empresariales', en: 'Enterprise networking' },
-      title: { es: 'Redes empresariales jerárquicas con enrutamiento dinámico y alta disponibilidad', en: 'Hierarchical enterprise networks with dynamic routing and high availability' },
-      summary: {
-        es: 'Topologías de tres capas con OSPF multiárea, EIGRP y BGP, redundancia de gateway y seguridad de acceso.',
-        en: 'Three-layer topologies with multi-area OSPF, EIGRP and BGP, gateway redundancy and access security.'
-      },
-      problem: {
-        es: 'Redes corporativas con varias sedes que deben seguir funcionando cuando falla un enlace o un equipo.',
-        en: 'Multi-site corporate networks that must keep working when a link or device fails.'
-      },
-      approach: {
-        es: [
-          'Diseño jerárquico core / distribución / acceso.',
-          'OSPF multiárea, EIGRP y BGP; sumarización y redistribución.',
-          'VLAN, STP/RSTP y redundancia HSRP/VRRP.',
-          'ACL, NAT/PAT, port-security y 802.1X.',
-          'Laboratorios en equipos Cisco, Packet Tracer y GNS3.'
-        ],
-        en: [
-          'Hierarchical core / distribution / access design.',
-          'Multi-area OSPF, EIGRP and BGP; summarisation and redistribution.',
-          'VLANs, STP/RSTP and HSRP/VRRP redundancy.',
-          'ACLs, NAT/PAT, port-security and 802.1X.',
-          'Labs on Cisco hardware, Packet Tracer and GNS3.'
-        ]
-      },
-      outcome: {
-        es: 'Diplomado de profundización CCNP y diplomado en redes NGN.',
-        en: 'CCNP in-depth programme and NGN networks programme.'
-      },
-      stack: ['Cisco IOS', 'OSPF', 'EIGRP', 'BGP', 'HSRP', 'VLAN', '802.1X', 'GNS3'],
-      demo: 'ospf',
-      demoNote: {
-        es: 'Clic en un router = destino · doble clic = origen · clic en un enlace = falla/restaurar. Abajo, la tabla de enrutamiento del origen (Dijkstra).',
-        en: 'Click a router = destination · double-click = source · click a link = fail/restore. Below, the source routing table (Dijkstra).'
-      }
-    },
-    {
-      id: 'coastal',
-      code: 'IOT-LSTM',
-      domains: ['networks', 'ai'],
-      featured: true,
-      kind: { es: 'Hackathon · IoT + ML', en: 'Hackathon · IoT + ML' },
-      title: { es: 'Alerta temprana de erosión costera con LoRaWAN y LSTM', en: 'Coastal-erosion early warning with LoRaWAN and LSTM' },
-      summary: {
-        es: 'Propuesta para la hackathon JEPIRA: sensores LoRaWAN en Dibulla (La Guajira) y pronóstico con redes LSTM.',
-        en: 'JEPIRA hackathon proposal: LoRaWAN sensors in Dibulla (La Guajira) and LSTM forecasting.'
-      },
-      problem: {
-        es: 'Las comunidades costeras de Dibulla pierden terreno frente al mar sin un sistema que anticipe los eventos críticos.',
-        en: 'Coastal communities in Dibulla lose land to the sea without a system that anticipates critical events.'
-      },
-      approach: {
-        es: [
-          'Red de sensores de largo alcance y bajo consumo (LoRaWAN).',
-          'Modelo LSTM para series de tiempo y pronóstico de riesgo.',
-          'Canal de alertas integrado con la comunidad.'
-        ],
-        en: [
-          'Long-range, low-power sensor network (LoRaWAN).',
-          'LSTM model for time series and risk forecasting.',
-          'Alert channel integrated with the community.'
-        ]
-      },
-      outcome: {
-        es: 'Propuesta técnica y social completa para competencia de hackathon.',
-        en: 'Complete technical and social proposal for a hackathon competition.'
-      },
-      stack: ['LoRaWAN', 'IoT', 'LSTM', 'Python', 'Time series'],
-      demo: 'pipeline'
     }
   ],
 
   domains: [
     { id: 'all', es: 'Todos', en: 'All' },
-    { id: 'control', es: 'Control y automatización', en: 'Control & automation' },
+    { id: 'control', es: 'Robótica y control', en: 'Robotics & control' },
     { id: 'software', es: 'Software', en: 'Software' },
-    { id: 'ai', es: 'IA y datos', en: 'AI & data' },
-    { id: 'networks', es: 'Redes e IoT', en: 'Networks & IoT' }
+    { id: 'ai', es: 'IA y visión', en: 'AI & vision' },
+    { id: 'data', es: 'Datos', en: 'Data' }
   ],
 
-  /* Matriz de habilidades: cada grupo enlaza con etiquetas del stack de proyectos */
   skills: [
-    { id: 'ctl', icon: '◐', es: 'Control y automatización', en: 'Control & automation',
-      items: ['PID', 'MPC', 'System Identification', 'PLC', 'Ladder', 'SCADA / HMI', 'Modbus RTU', 'VFD', 'Instrumentación ISA-5.1'] },
-    { id: 'pwr', icon: '⚡', es: 'Electrónica y embebidos', en: 'Electronics & embedded',
-      items: ['ESP32', 'Arduino/C++', 'SPWM', 'IGBT', 'FFT', 'PSIM', 'Proteus', 'KiCad'] },
-    { id: 'sw', icon: '{ }', es: 'Desarrollo de software', en: 'Software development',
-      items: ['TypeScript', 'NestJS', 'React', 'PostgreSQL', 'Kotlin', 'Swift', 'Unity', 'C#'] },
-    { id: 'ai', icon: '◎', es: 'IA, visión y datos', en: 'AI, vision & data',
-      items: ['Python', 'YOLO11', 'ByteTrack', 'OpenCV', 'LSTM', 'MATLAB', 'CRISP-DM', 'Hadoop / Spark'] },
-    { id: 'net', icon: '⌬', es: 'Redes y ciberseguridad', en: 'Networks & security',
-      items: ['OSPF', 'BGP', 'HSRP', 'VLAN', '802.1X', 'LoRaWAN', 'Linux', 'GNS3'] },
-    { id: 'tools', icon: '▤', es: 'Simulación e ingeniería', en: 'Simulation & engineering',
-      items: ['Simulink', 'ROS 2', 'LabVIEW', 'QGIS / ArcGIS', 'AutoCAD', 'SolidWorks', 'Blender'] }
+    { id: 'ctl', icon: '◐', es: 'Robótica, control y automatización', en: 'Robotics, control & automation',
+      items: ['ROS 2', 'Inverse kinematics', 'RViz', 'PID / MPC', 'PLC', 'Modbus RTU', 'SCADA / HMI', 'Instrumentación ISA-5.1'] },
+    { id: 'be', icon: '⇄', es: 'Backend y bases de datos', en: 'Backend & databases',
+      items: ['NestJS', 'TypeORM', 'FastAPI', 'SQLAlchemy', 'Alembic', 'PostgreSQL', 'JWT', 'Swagger'] },
+    { id: 'fe', icon: '{ }', es: 'Frontend y móvil', en: 'Frontend & mobile',
+      items: ['React', 'Tailwind CSS v4', 'Vite', 'JavaScript', 'Kotlin', 'Compose Multiplatform', 'SwiftUI', 'Angular'] },
+    { id: 'ai', icon: '◎', es: 'IA y visión por computador', en: 'AI & computer vision',
+      items: ['Python', 'YOLO11', 'ByteTrack', 'OpenCV', 'scikit-learn', 'Isolation Forest', 'Streamlit', 'Google Colab'] },
+    { id: 'data', icon: '▤', es: 'Datos y big data', en: 'Data & big data',
+      items: ['pandas', 'Apache Kafka', 'Apache Spark', 'statsmodels', 'GeoPandas', 'Plotly', 'Jupyter', 'Datos abiertos'] },
+    { id: 'ops', icon: '⌬', es: 'Infraestructura y redes', en: 'Infrastructure & networks',
+      items: ['Docker', 'Linux', 'Git / GitHub', 'pytest', 'Cisco CCNP', 'OSPF / BGP', 'MATLAB / Simulink', 'Unity'] }
   ],
 
   timeline: [
@@ -466,14 +432,14 @@ window.I18N = {
     'loop.hint': 'Arrastra la línea ámbar (setpoint) o ajusta las ganancias.',
     'loop.dist': 'Perturbación', 'loop.reset': 'Reiniciar',
     'loop.overshoot': 'Sobrepico',
-    'stats.flag': 'proyectos insignia', 'stats.deg': 'ingenierías', 'stats.dom': 'dominios técnicos', 'stats.demo': 'demos interactivas',
+    'stats.flag': 'proyectos insignia', 'stats.deg': 'ingenierías', 'stats.dom': 'repositorios públicos', 'stats.demo': 'demos interactivas',
     'work.kicker': '01 — Proyectos insignia',
     'work.title': 'Trabajo seleccionado',
-    'work.lead': 'Nueve proyectos elegidos por su profundidad técnica y su cercanía a problemas reales de industria. Abre cualquiera para ver el caso completo y probar su demo.',
+    'work.lead': 'Ocho proyectos elegidos entre mis 86 repositorios de GitHub por su profundidad técnica y su cercanía a problemas reales. Abre cualquiera para ver el caso completo, probar su demo e ir al código.',
     'work.open': 'Ver caso + demo', 'work.empty': 'Ningún proyecto usa esa tecnología todavía.',
     'work.filtered': 'Filtrando por', 'work.clear': 'Quitar filtro',
     'case.problem': 'Problema', 'case.approach': 'Enfoque', 'case.outcome': 'Resultado', 'case.stack': 'Stack',
-    'case.demo': 'Demo interactiva', 'case.prev': 'Anterior', 'case.next': 'Siguiente', 'case.close': 'Cerrar',
+    'case.demo': 'Demo interactiva', 'case.repo': 'Ver código en GitHub', 'case.repos': 'Repositorios', 'case.prev': 'Anterior', 'case.next': 'Siguiente', 'case.close': 'Cerrar',
     'skills.kicker': '02 — Habilidades', 'skills.title': 'Caja de herramientas',
     'skills.lead': 'Haz clic en una tecnología para ver en qué proyectos la apliqué.',
     'path.kicker': '03 — Trayectoria', 'path.title': 'Experiencia y formación',
@@ -501,14 +467,14 @@ window.I18N = {
     'loop.hint': 'Drag the amber line (setpoint) or tune the gains.',
     'loop.dist': 'Disturbance', 'loop.reset': 'Reset',
     'loop.overshoot': 'Overshoot',
-    'stats.flag': 'flagship projects', 'stats.deg': 'engineering degrees', 'stats.dom': 'technical domains', 'stats.demo': 'interactive demos',
+    'stats.flag': 'flagship projects', 'stats.deg': 'engineering degrees', 'stats.dom': 'public repositories', 'stats.demo': 'interactive demos',
     'work.kicker': '01 — Flagship projects',
     'work.title': 'Selected work',
-    'work.lead': 'Nine projects chosen for their technical depth and closeness to real industry problems. Open any of them to read the full case and try its demo.',
+    'work.lead': 'Eight projects picked from my 86 GitHub repositories for their technical depth and closeness to real problems. Open any of them to read the full case, try its demo and jump to the code.',
     'work.open': 'Case + demo', 'work.empty': 'No project uses that technology yet.',
     'work.filtered': 'Filtering by', 'work.clear': 'Clear filter',
     'case.problem': 'Problem', 'case.approach': 'Approach', 'case.outcome': 'Outcome', 'case.stack': 'Stack',
-    'case.demo': 'Interactive demo', 'case.prev': 'Previous', 'case.next': 'Next', 'case.close': 'Close',
+    'case.demo': 'Interactive demo', 'case.repo': 'View code on GitHub', 'case.repos': 'Repositories', 'case.prev': 'Previous', 'case.next': 'Next', 'case.close': 'Close',
     'skills.kicker': '02 — Skills', 'skills.title': 'Toolbox',
     'skills.lead': 'Click a technology to see which projects I applied it in.',
     'path.kicker': '03 — Journey', 'path.title': 'Experience & education',

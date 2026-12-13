@@ -173,239 +173,12 @@
   }
 
   /* =====================================================================
-     MPC · Reproducibilidad de la acidificación
-     ===================================================================== */
-  function mpc(root, lang) {
-    const box = el(`<div class="demo">
-      <canvas></canvas>
-      <div class="demo-ctrl">
-        <button class="mini on" data-a="run">${L(lang, 'Simular 6 lotes', 'Simulate 6 batches')}</button>
-        <label>${L(lang, 'Variabilidad climática', 'Weather variability')} <input type="range" min="0" max="1" step="0.05" value="0.6" data-r="var"></label>
-        <label>λ ${L(lang, '(esfuerzo de control)', '(control effort)')} <input type="range" min="0" max="1" step="0.05" value="0.3" data-r="lam"></label>
-      </div>
-      <div class="kpis">
-        <div class="kpi red"><b data-k="open">—</b>${L(lang, 'σ pH día 8 · sin control', 'pH σ day 8 · open loop')}</div>
-        <div class="kpi teal"><b data-k="mpc">—</b>${L(lang, 'σ pH día 8 · con MPC', 'pH σ day 8 · with MPC')}</div>
-        <div class="kpi amber"><b data-k="gain">—</b>${L(lang, 'reducción de dispersión', 'spread reduction')}</div>
-      </div>
-    </div>`);
-    root.appendChild(box);
-    const canvas = box.querySelector('canvas');
-    let size = hidpi(canvas, 320);
-    const DAYS = 14, DT = 0.05, PH0 = 6.4, PHMIN = 3.5, TREF = 28;
-    const k = (T, f) => 0.19 * f * Math.exp(0.085 * (T - 25));
-    const ref = (t) => PHMIN + (PH0 - PHMIN) * Math.exp(-k(TREF, 1) * t);
-    let batches = [], t = 0, stop = () => {};
-
-    function newBatch(variability, lam) {
-      const f = 1 + (Math.random() * 2 - 1) * 0.22 * (0.4 + variability);   // variabilidad microbiana
-      const Tamb0 = 24 + (Math.random() * 2 - 1) * 5 * variability;
-      const ph = Math.random() * 6.28;
-      return { f, Tamb0, ph, open: { pH: PH0, tr: [] }, ctl: { pH: PH0, T: Tamb0, tr: [], Ttr: [] }, lam };
-    }
-    const Tamb = (b, tt) => b.Tamb0 + 3 * Math.sin(2 * Math.PI * tt + b.ph);
-
-    // MPC con horizonte de 2 días, bloqueo de movimientos (T constante en el horizonte)
-    function mpcMove(b, tt) {
-      const H = 2, dts = 0.1, cands = [];
-      for (let T = 18; T <= 36; T += 0.5) cands.push(T);
-      let best = b.ctl.T, bestJ = Infinity;
-      for (const T of cands) {
-        let p = b.ctl.pH, J = 0;
-        for (let s = dts; s <= H + 1e-9; s += dts) {
-          p += dts * (-k(T, 1) * (p - PHMIN));        // modelo nominal (no conoce f)
-          const e = p - ref(tt + s); J += e * e;
-        }
-        J += b.lam * 0.002 * (T - b.ctl.T) ** 2;
-        if (J < bestJ) { bestJ = J; best = T; }
-      }
-      // límite de rampa del calentador
-      return b.ctl.T + Math.max(-1.5, Math.min(1.5, best - b.ctl.T));
-    }
-
-    function run() {
-      stop();
-      const v = +box.querySelector('[data-r=var]').value, lam = +box.querySelector('[data-r=lam]').value;
-      batches = Array.from({ length: 6 }, () => newBatch(v, lam));
-      t = 0; let acc = 0, ctlAcc = 0;
-      const advance = (dt) => {
-        for (const b of batches) {
-          const Ta = Tamb(b, t);
-          b.open.pH += dt * (-k(Ta, b.f) * (b.open.pH - PHMIN));
-          b.ctl.pH += dt * (-k(b.ctl.T, b.f) * (b.ctl.pH - PHMIN));
-        }
-      };
-      stop = loop((rdt) => {
-        const speed = REDUCED ? 40 : 2.2;       // días por segundo
-        let span = rdt * speed;
-        while (span > 0 && t < DAYS) {
-          const d = Math.min(DT, span); span -= d;
-          if (ctlAcc <= 0) { batches.forEach(b => b.ctl.T = mpcMove(b, t)); ctlAcc = 0.25; }
-          advance(d); t += d; ctlAcc -= d; acc += d;
-          if (acc >= DT) { acc = 0; batches.forEach(b => { b.open.tr.push([t, b.open.pH]); b.ctl.tr.push([t, b.ctl.pH]); b.ctl.Ttr.push([t, b.ctl.T]); }); }
-        }
-        draw();
-        if (t >= DAYS) { stop(); kpis(); }
-      });
-    }
-
-    function sd(a) { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); }
-    function kpis() {
-      const at = (tr) => (tr.find(p => p[0] >= 8) || tr[tr.length - 1])[1];
-      const so = sd(batches.map(b => at(b.open.tr))), sc = sd(batches.map(b => at(b.ctl.tr)));
-      box.querySelector('[data-k=open]').textContent = so.toFixed(3);
-      box.querySelector('[data-k=mpc]').textContent = sc.toFixed(3);
-      box.querySelector('[data-k=gain]').textContent = so > 0 ? Math.round((1 - sc / so) * 100) + ' %' : '—';
-    }
-
-    function draw() {
-      const { ctx, w, h } = size;
-      ctx.clearRect(0, 0, w, h);
-      const top = 14, plotH = h - 128, l = 40, r = w - 12;
-      const X = d => l + (d / DAYS) * (r - l), Y = p => top + (1 - (p - 3.3) / (6.6 - 3.3)) * plotH;
-      gridLines(ctx, w, h, 32);
-      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-      [3.5, 4.5, 5.5, 6.5].forEach(p => ctx.fillText(p.toFixed(1), l - 6, Y(p)));
-      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      for (let d = 0; d <= DAYS; d += 2) ctx.fillText(L(lang, 'd', 'd') + d, X(d), top + plotH + 4);
-      ctx.save(); ctx.translate(10, top + plotH / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('pH', 0, 0); ctx.restore();
-      // referencia
-      ctx.setLineDash([5, 5]); ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6; ctx.beginPath();
-      for (let d = 0; d <= DAYS; d += 0.1) { d ? ctx.lineTo(X(d), Y(ref(d))) : ctx.moveTo(X(d), Y(ref(d))); } ctx.stroke(); ctx.setLineDash([]);
-      const path = (tr, col, lw) => { if (!tr.length) return; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(X(0), Y(PH0)); tr.forEach(p => ctx.lineTo(X(p[0]), Y(p[1]))); ctx.stroke(); };
-      batches.forEach(b => path(b.open.tr, 'rgba(255,93,93,.55)', 1.4));
-      batches.forEach(b => path(b.ctl.tr, 'rgba(62,230,193,.9)', 1.8));
-      // franja de temperatura manipulada
-      const tTop = top + plotH + 44, tH = 50;
-      const TY = T => tTop + (1 - (T - 16) / 22) * tH;
-      ctx.fillStyle = C.ink3; ctx.textAlign = 'left'; ctx.fillText(L(lang, 'T manipulada (MPC) · °C', 'Manipulated T (MPC) · °C'), l, tTop - 14);
-      ctx.strokeStyle = C.grid2; ctx.strokeRect(l + .5, tTop + .5, r - l, tH);
-      batches.forEach(b => { if (!b.ctl.Ttr.length) return; ctx.strokeStyle = 'rgba(90,169,255,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); b.ctl.Ttr.forEach((p, i) => i ? ctx.lineTo(X(p[0]), TY(p[1])) : ctx.moveTo(X(p[0]), TY(p[1]))); ctx.stroke(); });
-      // leyenda
-      const lg = [[C.amber, L(lang, 'referencia', 'reference')], [C.red, L(lang, 'sin control', 'open loop')], [C.teal, 'MPC']];
-      let lx = r - 250; ctx.textBaseline = 'middle';
-      lg.forEach(([c, s]) => { ctx.fillStyle = c; ctx.fillRect(lx, top + 6, 14, 3); ctx.fillStyle = C.ink2; ctx.fillText(s, lx + 20, top + 8); lx += ctx.measureText(s).width + 42; });
-    }
-
-    box.querySelector('[data-a=run]').addEventListener('click', run);
-    const onResize = () => { size = hidpi(canvas, 320); draw(); };
-    window.addEventListener('resize', onResize);
-    run();
-    return () => { stop(); window.removeEventListener('resize', onResize); };
-  }
-
-  /* =====================================================================
-     SPWM · Modulación, filtro LC y THD calculado por DFT
-     ===================================================================== */
-  function spwm(root, lang) {
-    const box = el(`<div class="demo">
-      <canvas></canvas>
-      <div class="demo-ctrl">
-        <label>mₐ <input type="range" min="0.1" max="1.3" step="0.01" value="0.85" data-r="ma"><b data-o="ma"></b></label>
-        <label>m_f <input type="range" min="3" max="41" step="2" value="25" data-r="mf"><b data-o="mf"></b></label>
-        <label>f_c/f₁ (LC) <input type="range" min="3" max="40" step="0.5" value="5" data-r="fc"><b data-o="fc"></b></label>
-        <span class="row"><button class="mini on" data-m="bi">${L(lang, 'Bipolar', 'Bipolar')}</button><button class="mini" data-m="uni">${L(lang, 'Unipolar', 'Unipolar')}</button></span>
-      </div>
-      <div class="kpis">
-        <div class="kpi amber"><b data-k="v1">—</b>V₁ / (V_dc/2)</div>
-        <div class="kpi red"><b data-k="thd">—</b>THD PWM</div>
-        <div class="kpi teal"><b data-k="thdf">—</b>${L(lang, 'THD con filtro LC', 'THD with LC filter')}</div>
-      </div>
-    </div>`);
-    root.appendChild(box);
-    const canvas = box.querySelector('canvas');
-    let size = hidpi(canvas, 330), mode = 'bi';
-    const N = 2048, NH = 160;
-    const r = (k) => box.querySelector(`[data-r=${k}]`);
-
-    function compute() {
-      const ma = +r('ma').value, mf = +r('mf').value, fc = +r('fc').value;
-      box.querySelector('[data-o=ma]').textContent = ma.toFixed(2) + (ma > 1 ? L(lang, ' · sobremod.', ' · overmod.') : '');
-      box.querySelector('[data-o=mf]').textContent = mf;
-      box.querySelector('[data-o=fc]').textContent = fc.toFixed(1);
-      const tri = (th) => { const x = ((th * mf) / (2 * Math.PI)) % 1; return x < 0.5 ? 4 * x - 1 : 3 - 4 * x; };
-      const v = new Float32Array(N), ref = new Float32Array(N), car = new Float32Array(N);
-      for (let i = 0; i < N; i++) {
-        const th = (2 * Math.PI * i) / N, s = ma * Math.sin(th), c = tri(th);
-        ref[i] = s; car[i] = c;
-        v[i] = mode === 'bi' ? (s > c ? 1 : -1) : ((s > c ? 1 : 0) - (-s > c ? 1 : 0));
-      }
-      // DFT de armónicos 1..NH
-      const a = new Float32Array(NH + 1), b = new Float32Array(NH + 1), mag = new Float32Array(NH + 1);
-      for (let n = 1; n <= NH; n++) {
-        let sa = 0, sb = 0;
-        for (let i = 0; i < N; i++) { const th = (2 * Math.PI * n * i) / N; sa += v[i] * Math.cos(th); sb += v[i] * Math.sin(th); }
-        a[n] = (2 * sa) / N; b[n] = (2 * sb) / N; mag[n] = Math.hypot(a[n], b[n]);
-      }
-      const H = (n) => 1 / Math.sqrt((1 - (n / fc) ** 2) ** 2 + (n / (0.7 * fc)) ** 2);
-      let num = 0, numF = 0;
-      for (let n = 2; n <= NH; n++) { num += mag[n] ** 2; numF += (mag[n] * H(n)) ** 2; }
-      const thd = Math.sqrt(num) / mag[1], thdF = Math.sqrt(numF) / (mag[1] * H(1));
-      // forma de onda filtrada reconstruida
-      const vf = new Float32Array(N);
-      for (let n = 1; n <= NH; n++) {
-        const g = H(n) / H(1); if (mag[n] * g < 1e-3) continue;
-        for (let i = 0; i < N; i++) { const th = (2 * Math.PI * n * i) / N; vf[i] += g * (a[n] * Math.cos(th) + b[n] * Math.sin(th)); }
-      }
-      box.querySelector('[data-k=v1]').textContent = mag[1].toFixed(3);
-      box.querySelector('[data-k=thd]').textContent = (thd * 100).toFixed(1) + ' %';
-      box.querySelector('[data-k=thdf]').textContent = (thdF * 100).toFixed(2) + ' %';
-      box.querySelector('[data-k=thdf]').parentElement.className = 'kpi ' + (thdF < 0.05 ? 'teal' : 'amber');
-      draw({ v, ref, car, vf, mag, mf, fc, H });
-    }
-
-    function draw(d) {
-      const { ctx, w, h } = size;
-      ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
-      const l = 12, rr = w - 12, X = i => l + (i / (N - 1)) * (rr - l);
-      const band = (y0, hh) => (val, lim = 1.35) => y0 + hh / 2 - (val / lim) * (hh / 2);
-      // Panel 1: referencia y portadora
-      const y1 = band(10, 90);
-      ctx.strokeStyle = 'rgba(169,182,191,.45)'; ctx.lineWidth = 1; ctx.beginPath();
-      for (let i = 0; i < N; i += 2) i ? ctx.lineTo(X(i), y1(d.car[i])) : ctx.moveTo(X(i), y1(d.car[i])); ctx.stroke();
-      ctx.strokeStyle = C.amber; ctx.lineWidth = 2; ctx.beginPath();
-      for (let i = 0; i < N; i += 4) i ? ctx.lineTo(X(i), y1(d.ref[i])) : ctx.moveTo(X(i), y1(d.ref[i])); ctx.stroke();
-      if (mode === 'uni') { ctx.strokeStyle = 'rgba(255,181,71,.45)'; ctx.beginPath(); for (let i = 0; i < N; i += 4) i ? ctx.lineTo(X(i), y1(-d.ref[i])) : ctx.moveTo(X(i), y1(-d.ref[i])); ctx.stroke(); }
-      // Panel 2: salida PWM y filtrada
-      const y2 = band(112, 110);
-      ctx.strokeStyle = 'rgba(90,169,255,.75)'; ctx.lineWidth = 1.2; ctx.beginPath();
-      for (let i = 0; i < N; i++) i ? ctx.lineTo(X(i), y2(d.v[i])) : ctx.moveTo(X(i), y2(d.v[i])); ctx.stroke();
-      ctx.strokeStyle = C.teal; ctx.lineWidth = 2.4; ctx.beginPath();
-      for (let i = 0; i < N; i += 2) i ? ctx.lineTo(X(i), y2(d.vf[i])) : ctx.moveTo(X(i), y2(d.vf[i])); ctx.stroke();
-      // Panel 3: espectro
-      const sTop = 236, sH = h - sTop - 18, maxN = Math.min(NH, d.mf * 3 + 12), bw = (rr - l) / maxN;
-      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'left';
-      ctx.fillText(L(lang, 'Espectro armónico (barra clara = tras el filtro)', 'Harmonic spectrum (light bar = after filter)'), l, sTop - 4);
-      for (let n = 1; n <= maxN; n++) {
-        const m = Math.min(1, d.mag[n] / 1.3), mF = Math.min(1, (d.mag[n] * d.H(n)) / 1.3);
-        const x = l + (n - 1) * bw;
-        ctx.fillStyle = n === 1 ? C.amber : 'rgba(255,93,93,.55)'; ctx.fillRect(x, sTop + sH * (1 - m), Math.max(1, bw - 2), sH * m);
-        ctx.fillStyle = 'rgba(62,230,193,.9)'; ctx.fillRect(x, sTop + sH * (1 - mF), Math.max(1, bw - 2), Math.max(1, sH * mF));
-      }
-      const xc = l + (d.fc - 1) * bw;
-      ctx.setLineDash([3, 4]); ctx.strokeStyle = C.ink3; ctx.beginPath(); ctx.moveTo(xc, sTop); ctx.lineTo(xc, sTop + sH); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = C.ink3; ctx.fillText('f_c', xc + 4, sTop + 10);
-    }
-
-    box.querySelectorAll('input').forEach(i => i.addEventListener('input', compute));
-    box.querySelectorAll('[data-m]').forEach(bn => bn.addEventListener('click', () => {
-      mode = bn.dataset.m; box.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === bn)); compute();
-    }));
-    const onResize = () => { size = hidpi(canvas, 330); compute(); };
-    window.addEventListener('resize', onResize);
-    compute();
-    return () => window.removeEventListener('resize', onResize);
-  }
-
-  /* =====================================================================
      YOLO + ByteTrack · seguimiento y conteo
      ===================================================================== */
   function tracking(root, lang) {
     const CLS = [
-      { n: L(lang, 'verde', 'green'), c: '#7bc043' },
-      { n: L(lang, 'pintón', 'turning'), c: '#d9cf3c' },
-      { n: L(lang, 'maduro', 'ripe'), c: '#f5c22e' },
-      { n: L(lang, 'sobremaduro', 'overripe'), c: '#a0682f' }
+      { n: 'unripe', c: '#4f9d3a' }, { n: 'freshunripe', c: '#8cc63f' }, { n: 'freshripe', c: '#e3d23c' },
+      { n: 'ripe', c: '#f5c22e' }, { n: 'overripe', c: '#c7862f' }, { n: 'rotten', c: '#6b4423' }
     ];
     const box = el(`<div class="demo">
       <canvas></canvas>
@@ -420,14 +193,14 @@
     root.appendChild(box);
     const canvas = box.querySelector('canvas');
     let size = hidpi(canvas, 270);
-    let objs = [], tracks = [], nextId = 1, spawnT = 0, counts = [0, 0, 0, 0], real = 0;
+    let objs = [], tracks = [], nextId = 1, spawnT = 0, counts = [0, 0, 0, 0, 0, 0], real = 0;
     const kp = box.querySelector('[data-k=counts]');
     const renderCounts = () => {
       kp.innerHTML = CLS.map((c, i) => `<div class="kpi"><b style="color:${c.c}">${counts[i]}</b>${c.n}</div>`).join('') +
         `<div class="kpi amber"><b>${counts.reduce((a, b) => a + b, 0)} / ${real}</b>${L(lang, 'contados / reales', 'counted / actual')}</div>`;
     };
     renderCounts();
-    const reset = () => { counts = [0, 0, 0, 0]; real = 0; tracks.forEach(t => t.counted = true); objs.forEach(o => o.passed = true); renderCounts(); };
+    const reset = () => { counts = [0, 0, 0, 0, 0, 0]; real = 0; tracks.forEach(t => t.counted = true); objs.forEach(o => o.passed = true); renderCounts(); };
     box.querySelector('[data-a=reset]').addEventListener('click', reset);
 
     const iou = (a, b) => {
@@ -443,7 +216,7 @@
       ctx.beginPath(); ctx.arc(0, -16, 26, Math.PI * 0.2, Math.PI * 0.8); ctx.stroke();
       ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -16, 30, Math.PI * 0.25, Math.PI * 0.75); ctx.stroke();
       ctx.fillStyle = '#4a3a20'; [0.2, 0.8].forEach(a => { ctx.beginPath(); ctx.arc(Math.cos(Math.PI * a) * 26, -16 + Math.sin(Math.PI * a) * 26, 3, 0, 7); ctx.fill(); });
-      if (o.cls === 3) { ctx.fillStyle = 'rgba(60,35,10,.7)'; o.spots.forEach(s => { ctx.beginPath(); ctx.arc(Math.cos(s) * 26, -16 + Math.sin(s) * 26, 2.2, 0, 7); ctx.fill(); }); }
+      if (o.cls >= 4) { ctx.fillStyle = 'rgba(60,35,10,.7)'; o.spots.forEach(s => { ctx.beginPath(); ctx.arc(Math.cos(s) * 26, -16 + Math.sin(s) * 26, 2.2, 0, 7); ctx.fill(); }); }
       ctx.restore();
     }
 
@@ -456,7 +229,7 @@
       spawnT -= dt;
       if (spawnT <= 0) {
         spawnT = (0.55 + Math.random() * 0.8) * (95 / spd);
-        objs.push({ x: -40, y: 70 + Math.random() * (h - 130), vy: (Math.random() - .5) * 12, cls: Math.floor(Math.random() * 4),
+        objs.push({ x: -40, y: 70 + Math.random() * (h - 130), vy: (Math.random() - .5) * 12, cls: Math.floor(Math.random() * 6),
           rot: (Math.random() - .5) * 0.9, w: 64, h: 40, spots: Array.from({ length: 5 }, () => Math.PI * (0.25 + Math.random() * 0.5)), passed: false });
       }
       objs.forEach(o => { o.x += spd * dt; o.y += o.vy * dt; if (!o.passed && o.x > lineX) { o.passed = true; real++; } });
@@ -525,338 +298,403 @@
   }
 
   /* =====================================================================
-     OSPF · Dijkstra y reconvergencia
+     Plataforma de eventos · playground de la API REST
      ===================================================================== */
-  function ospf(root, lang) {
-    const nodes = {
-      R1: [70, 160], R2: [210, 60], R3: [210, 260], R4: [370, 160], R5: [520, 60], R6: [520, 260], R7: [650, 160]
-    };
-    const links = [
-      ['R1', 'R2', 10], ['R1', 'R3', 10], ['R2', 'R4', 1], ['R3', 'R4', 10], ['R2', 'R3', 64],
-      ['R4', 'R5', 10], ['R4', 'R6', 1], ['R5', 'R7', 1], ['R6', 'R7', 10], ['R5', 'R6', 64], ['R2', 'R5', 100]
-    ].map(([a, b, c]) => ({ a, b, c, down: false }));
-    let src = 'R1', dst = 'R7';
+  function arch(root, lang) {
+    const nodes = [
+      { id: 'fe', t: 'React 19 + Tailwind v4', s: 'Vite · SPA' },
+      { id: 'guard', t: 'JWT Guard', s: L(lang, 'auth + roles', 'auth + roles') },
+      { id: 'api', t: 'NestJS', s: 'controllers · services' },
+      { id: 'orm', t: 'TypeORM', s: 'entities · repos' },
+      { id: 'db', t: 'PostgreSQL', s: 'eventos_db' }
+    ];
     const box = el(`<div class="demo">
-      <svg viewBox="0 0 720 320" class="ladder" style="cursor:pointer"></svg>
-      <div class="demo-ctrl"><span data-o="sel"></span><button class="mini" data-a="heal">${L(lang, 'Restaurar enlaces', 'Restore links')}</button></div>
-      <div class="kpis" data-o="tbl"></div>
+      <div class="flow">${nodes.map((n, i) => `${i ? '<span class="link"></span>' : ''}<div class="node" data-n="${n.id}"><b>${n.t}</b><small>${n.s}</small></div>`).join('')}</div>
+      <div class="demo-ctrl">
+        <span>${L(lang, 'Sesión', 'Session')}:</span>
+        <span class="row"><button class="mini on" data-role="none">${L(lang, 'Anónimo', 'Anonymous')}</button><button class="mini" data-role="participant">participant</button><button class="mini" data-role="admin">admin</button></span>
+      </div>
+      <div class="demo-ctrl" data-o="eps"></div>
+      <pre class="api-log" data-o="log"></pre>
     </div>`);
     root.appendChild(box);
-    const svg = box.querySelector('svg');
-    const NS = 'http://www.w3.org/2000/svg';
-    let anim = 0;
-
-    function dijkstra(s) {
-      const dist = {}, prev = {}, Q = new Set(Object.keys(nodes));
-      Object.keys(nodes).forEach(n => dist[n] = Infinity); dist[s] = 0;
-      while (Q.size) {
-        let u = null; Q.forEach(n => { if (u === null || dist[n] < dist[u]) u = n; });
-        Q.delete(u); if (dist[u] === Infinity) break;
-        links.filter(l => !l.down && (l.a === u || l.b === u)).forEach(l => {
-          const v = l.a === u ? l.b : l.a; if (dist[u] + l.c < dist[v]) { dist[v] = dist[u] + l.c; prev[v] = u; }
-        });
-      }
-      return { dist, prev };
-    }
-    const pathTo = (prev, d) => { const p = [d]; while (prev[p[0]]) p.unshift(prev[p[0]]); return p; };
-
-    function render() {
-      cancelAnimationFrame(anim);
-      const { dist, prev } = dijkstra(src);
-      const path = dist[dst] < Infinity ? pathTo(prev, dst) : [];
-      const onPath = (l) => path.some((n, i) => i && ((path[i - 1] === l.a && n === l.b) || (path[i - 1] === l.b && n === l.a)));
-      svg.innerHTML = '';
-      links.forEach(l => {
-        const [x1, y1] = nodes[l.a], [x2, y2] = nodes[l.b];
-        const g = document.createElementNS(NS, 'g'); g.style.cursor = 'pointer';
-        const hit = document.createElementNS(NS, 'line'); Object.entries({ x1, y1, x2, y2, stroke: 'transparent', 'stroke-width': 18 }).forEach(([k, v]) => hit.setAttribute(k, v));
-        const ln = document.createElementNS(NS, 'line');
-        Object.entries({ x1, y1, x2, y2, stroke: l.down ? C.red : onPath(l) ? C.teal : '#2b3a44', 'stroke-width': onPath(l) ? 4 : 2.5, 'stroke-dasharray': l.down ? '6 6' : '' }).forEach(([k, v]) => ln.setAttribute(k, v));
-        const t = document.createElementNS(NS, 'text'); t.setAttribute('x', (x1 + x2) / 2 + 6); t.setAttribute('y', (y1 + y2) / 2 - 6);
-        t.textContent = l.down ? '✕' : l.c; t.setAttribute('fill', l.down ? C.red : C.ink3); t.style.font = '600 11px IBM Plex Mono, monospace';
-        g.append(ln, hit, t); g.addEventListener('click', (e) => { e.stopPropagation(); l.down = !l.down; render(); });
-        svg.appendChild(g);
-      });
-      Object.entries(nodes).forEach(([n, [x, y]]) => {
-        const g = document.createElementNS(NS, 'g'); g.style.cursor = 'pointer';
-        const r = document.createElementNS(NS, 'rect');
-        const col = n === src ? C.amber : n === dst ? C.teal : '#2b3a44';
-        Object.entries({ x: x - 26, y: y - 17, width: 52, height: 34, rx: 8, fill: '#11171c', stroke: col, 'stroke-width': 2 }).forEach(([k, v]) => r.setAttribute(k, v));
-        const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y + 4); t.setAttribute('text-anchor', 'middle'); t.setAttribute('fill', col === '#2b3a44' ? C.ink : col);
-        t.textContent = n; t.style.font = '700 13px IBM Plex Mono, monospace';
-        g.append(r, t);
-        g.addEventListener('click', () => { if (n === src) return; if (n === dst) { [src, dst] = [dst, src]; } else dst = n; render(); });
-        g.addEventListener('contextmenu', (e) => { e.preventDefault(); if (n !== dst) src = n; render(); });
-        g.addEventListener('dblclick', () => { if (n !== dst) src = n; render(); });
-        svg.appendChild(g);
-      });
-      // paquete animado
-      if (path.length > 1) {
-        const pkt = document.createElementNS(NS, 'circle'); pkt.setAttribute('r', 6); pkt.setAttribute('fill', C.amber); pkt.style.filter = 'drop-shadow(0 0 6px #ffb547)';
-        svg.appendChild(pkt);
-        const pts = path.map(n => nodes[n]); let seg = 0, tt = 0;
-        const step = () => {
-          tt += REDUCED ? 1 : 0.035; if (tt >= 1) { tt = 0; seg = (seg + 1) % (pts.length - 1); }
-          const [x1, y1] = pts[seg], [x2, y2] = pts[seg + 1];
-          pkt.setAttribute('cx', x1 + (x2 - x1) * tt); pkt.setAttribute('cy', y1 + (y2 - y1) * tt);
-          anim = requestAnimationFrame(step);
-        };
-        step();
-      }
-      box.querySelector('[data-o=sel]').innerHTML = path.length > 1
-        ? `${L(lang, 'Ruta', 'Path')} <b style="color:${C.amber}">${src}</b> → <b style="color:${C.teal}">${dst}</b>: ${path.join(' → ')} · ${L(lang, 'costo', 'cost')} <b>${dist[dst]}</b>`
-        : `<b style="color:${C.red}">${L(lang, 'Destino inalcanzable', 'Destination unreachable')}</b>`;
-      box.querySelector('[data-o=tbl]').innerHTML = Object.keys(nodes).filter(n => n !== src).map(n => {
-        const p = dist[n] < Infinity ? pathTo(prev, n) : null;
-        return `<div class="kpi"><b>${n}</b>${p ? `via ${p[1]} · ${dist[n]}` : '—'}</div>`;
-      }).join('');
-    }
-    box.querySelector('[data-a=heal]').addEventListener('click', () => { links.forEach(l => l.down = false); render(); });
-    render();
-    return () => cancelAnimationFrame(anim);
+    const eps = [
+      { m: 'GET', p: '/events', auth: 0 },
+      { m: 'POST', p: '/auth/login', auth: 0 },
+      { m: 'POST', p: '/registrations', auth: 1 },
+      { m: 'GET', p: '/registrations/me', auth: 1 },
+      { m: 'POST', p: '/events', auth: 2 },
+      { m: 'GET', p: '/registrations/stats', auth: 2 },
+      { m: 'PATCH', p: '/registrations/:id/attendance', auth: 2 }
+    ];
+    let role = 'none', timers = [];
+    const log = box.querySelector('[data-o=log]');
+    box.querySelector('[data-o=eps]').innerHTML = eps.map((e, i) => `<button class="mini ep" data-i="${i}"><b class="m-${e.m}">${e.m}</b> ${e.p}</button>`).join('');
+    box.querySelectorAll('[data-role]').forEach(b => b.addEventListener('click', () => {
+      role = b.dataset.role; box.querySelectorAll('[data-role]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+    const light = (ids) => box.querySelectorAll('.node').forEach(x => x.classList.toggle('on', ids.includes(x.dataset.n)));
+    const bodies = {
+      '/events': '[{ "id": 1, "title": "Seminario de IA", "date": "2026-08-15", "capacity": 50 }, …]',
+      '/auth/login': '{ "access_token": "eyJhbGciOiJIUzI1NiIs…", "role": "' + 'ROLE' + '" }',
+      '/registrations': '{ "id": 87, "eventId": 1, "status": "registered" }',
+      '/registrations/me': '[{ "eventId": 1, "title": "Seminario de IA" }]',
+      '/events#POST': '{ "id": 12, "title": "Taller de ROS 2", "capacity": 30 }',
+      '/registrations/stats': '{ "totalRegistrations": 214, "attended": 168 }',
+      '/registrations/:id/attendance': '{ "id": 87, "attended": true }'
+    };
+    box.querySelectorAll('.ep').forEach(b => b.addEventListener('click', () => {
+      timers.forEach(clearTimeout); timers = [];
+      const e = eps[+b.dataset.i];
+      const need = e.auth, have = role === 'none' ? 0 : role === 'participant' ? 1 : 2;
+      let status, body, path;
+      if (e.p === '/auth/login') {
+        if (role === 'none') { status = '401 Unauthorized'; body = L(lang, '{ "message": "Elige participant o admin para iniciar sesión" }', '{ "message": "Pick participant or admin to log in" }'); path = ['fe', 'api', 'orm', 'db']; }
+        else { status = '201 Created'; body = bodies['/auth/login'].replace('ROLE', role); path = ['fe', 'api', 'orm', 'db']; }
+      } else if (need === 1 && have === 0) { status = '401 Unauthorized'; body = '{ "message": "Unauthorized" }'; path = ['fe', 'guard']; }
+      else if (need === 2 && have < 2) { status = have === 0 ? '401 Unauthorized' : '403 Forbidden'; body = have === 0 ? '{ "message": "Unauthorized" }' : '{ "message": "Forbidden resource" }'; path = ['fe', 'guard']; }
+      else { status = e.m === 'POST' ? '201 Created' : '200 OK'; body = bodies[e.p === '/events' && e.m === 'POST' ? '/events#POST' : e.p]; path = need ? ['fe', 'guard', 'api', 'orm', 'db'] : ['fe', 'api', 'orm', 'db']; }
+      const ok = status.startsWith('2');
+      path.forEach((id, i) => timers.push(setTimeout(() => light([id]), i * 230)));
+      timers.push(setTimeout(() => {
+        light(path);
+        log.innerHTML = `<span class="m-${e.m}">${e.m}</span> ${e.p}${need ? `  <span class="dim">Authorization: ${have ? 'Bearer eyJ…' : '—'}</span>` : ''}\n<span class="${ok ? 'ok' : 'err'}">${status}</span>\n${body.replace(/</g, '&lt;')}`;
+      }, path.length * 230));
+    }));
+    log.innerHTML = `<span class="dim">${L(lang, '// Elige un rol y pulsa un endpoint. Los endpoints protegidos pasan por el guard JWT.', '// Pick a role and hit an endpoint. Protected endpoints go through the JWT guard.')}</span>`;
+    return () => timers.forEach(clearTimeout);
   }
 
   /* =====================================================================
-     PLC · Ladder + trama Modbus RTU hacia PowerFlex 4M
+     Robot FR5 · puente de seguridad (brazo planar simplificado)
      ===================================================================== */
-  function crc16(bytes) {
-    let crc = 0xFFFF;
-    for (const b of bytes) { crc ^= b; for (let i = 0; i < 8; i++) crc = (crc & 1) ? (crc >>> 1) ^ 0xA001 : crc >>> 1; }
-    return [crc & 0xFF, crc >> 8];
-  }
-  function plc(root, lang) {
+  function robot(root, lang) {
     const box = el(`<div class="demo">
-      <svg class="ladder" viewBox="0 0 700 190">
-        <line class="rail" x1="20" y1="10" x2="20" y2="180"/><line class="rail" x1="680" y1="10" x2="680" y2="180"/>
-        <path class="wire" data-w="w1" d="M20 60 H120"/>
-        <path class="wire" data-w="w2" d="M160 60 H300"/>
-        <path class="wire" data-w="wp1" d="M80 60 V140 H120"/>
-        <path class="wire" data-w="wp2" d="M160 140 H240 V60"/>
-        <path class="wire" data-w="w3" d="M340 60 H560"/>
-        <path class="wire" data-w="w4" d="M600 60 H680"/>
-        <g data-e="start"><line class="el" x1="120" y1="44" x2="120" y2="76"/><line class="el" x1="160" y1="44" x2="160" y2="76"/></g>
-        <text x="140" y="34" text-anchor="middle">I0.0 START</text>
-        <g data-e="seal"><line class="el" x1="120" y1="124" x2="120" y2="156"/><line class="el" x1="160" y1="124" x2="160" y2="156"/></g>
-        <text x="140" y="176" text-anchor="middle">Q0.0</text>
-        <g data-e="stop"><line class="el" x1="300" y1="44" x2="300" y2="76"/><line class="el" x1="340" y1="44" x2="340" y2="76"/><line class="el" x1="296" y1="78" x2="344" y2="42"/></g>
-        <text x="320" y="34" text-anchor="middle">I0.1 STOP</text>
-        <circle class="coil-fill" data-e="coilf" cx="580" cy="60" r="18"/>
-        <g data-e="coil"><path class="el" d="M570 42 A20 20 0 0 0 570 78"/><path class="el" d="M590 42 A20 20 0 0 1 590 78"/></g>
-        <text x="580" y="34" text-anchor="middle">Q0.0 RUN</text>
-        <text x="410" y="120" fill="#6b7a85">→ Modbus RTU · RS-485 → PowerFlex 4M</text>
-      </svg>
+      <canvas></canvas>
       <div class="demo-ctrl">
-        <div class="plc-btns"><button class="pb start" data-b="start">START</button><button class="pb stop" data-b="stop">STOP</button></div>
-        <label>${L(lang, 'Referencia', 'Reference')} <input type="range" min="0" max="60" step="0.5" value="45" data-r="hz"><b data-o="hz"></b></label>
-        <div class="motor">
-          <svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#11171c" stroke="#2b3a44" stroke-width="2"/><g data-rot><path d="M30 8 L34 30 L30 52 L26 30Z" fill="#6b7a85"/><path d="M8 30 L30 26 L52 30 L30 34Z" fill="#a9b6bf"/></g><circle cx="30" cy="30" r="4" fill="#ffb547"/></svg>
-          <div><b data-o="rpm">0 rpm</b><br><small style="color:#6b7a85">${L(lang, 'encoder · motor 4 polos', 'encoder · 4-pole motor')}</small></div>
-        </div>
+        <span class="row"><button class="mini on" data-t="circle">${L(lang, 'Círculo XZ', 'XZ circle')}</button><button class="mini" data-t="square">${L(lang, 'Cuadrado', 'Square')}</button><button class="mini" data-t="home">Home</button></span>
+        <span class="row"><button class="mini" data-f="box">${L(lang, 'Falla: fuera de la caja', 'Fault: out of box')}</button><button class="mini" data-f="jump">${L(lang, 'Falla: salto articular', 'Fault: joint jump')}</button></span>
+        <label><input type="checkbox" data-c="bridge" checked> ${L(lang, 'Puente de seguridad activo', 'Safety bridge on')}</label>
       </div>
-      <div class="frame-lbl">${L(lang, 'Última trama enviada (esclavo 1, función 06: escribir registro)', 'Last frame sent (slave 1, function 06: write single register)')}</div>
-      <div class="frame" data-o="frame"></div>
-      <div class="frame-lbl" data-o="frdesc"></div>
-    </div>`);
-    root.appendChild(box);
-    let startBtn = false, stopBtn = false, run = false, freq = 0, angle = 0;
-    const hz = box.querySelector('[data-r=hz]');
-    const live = (sel, on) => box.querySelectorAll(sel).forEach(e => e.classList.toggle('live', on));
-
-    function sendFrame(reg, val, desc) {
-      const pdu = [0x01, 0x06, reg >> 8, reg & 0xFF, val >> 8, val & 0xFF];
-      const full = pdu.concat(crc16(pdu));
-      const lbl = ['addr', 'fn', 'reg', 'reg', 'val', 'val', 'crc', 'crc'];
-      const names = [L(lang, 'esclavo', 'slave'), L(lang, 'función', 'function'), 'reg hi', 'reg lo', L(lang, 'valor hi', 'value hi'), L(lang, 'valor lo', 'value lo'), 'crc lo', 'crc hi'];
-      box.querySelector('[data-o=frame]').innerHTML = full.map((b, i) => `<span class="byte ${lbl[i]}"><small>${names[i]}</small>${b.toString(16).toUpperCase().padStart(2, '0')}</span>`).join('');
-      box.querySelector('[data-o=frdesc]').textContent = desc;
-    }
-
-    function scan() {
-      const prev = run;
-      const branch = startBtn || run;
-      run = branch && !stopBtn;
-      live('[data-w=w1]', true); live('[data-e=start] .el', startBtn); live('[data-e=seal] .el', prev);
-      live('[data-w=wp1]', true);
-      live('[data-w=w2],[data-w=wp2]', branch);
-      live('[data-e=stop] .el', !stopBtn); live('[data-w=w3]', branch && !stopBtn);
-      live('[data-e=coil] .el,[data-e=coilf],[data-w=w4]', run);
-      if (run !== prev) {
-        sendFrame(0x2000, run ? 0x0012 : 0x0001, run
-          ? L(lang, 'Palabra de comando 0x2000 ← 0x0012 (arranque + avance)', 'Command word 0x2000 ← 0x0012 (start + forward)')
-          : L(lang, 'Palabra de comando 0x2000 ← 0x0001 (paro)', 'Command word 0x2000 ← 0x0001 (stop)'));
-      }
-    }
-    const press = (b, v) => { if (b === 'start') startBtn = v; else stopBtn = v; box.querySelector(`[data-b=${b}]`).classList.toggle('down', v); scan(); };
-    box.querySelectorAll('[data-b]').forEach(btn => {
-      const b = btn.dataset.b;
-      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); press(b, true); });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => { if ((b === 'start' && startBtn) || (b === 'stop' && stopBtn)) press(b, false); }));
-      btn.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(b, true); setTimeout(() => press(b, false), 150); } });
-    });
-    const onHz = () => {
-      const v = +hz.value; box.querySelector('[data-o=hz]').textContent = v.toFixed(1) + ' Hz';
-      const val = Math.round(v * 10);
-      sendFrame(0x2001, val, L(lang, `Referencia de frecuencia 0x2001 ← ${val} (${v.toFixed(1)} Hz × 10)`, `Frequency reference 0x2001 ← ${val} (${v.toFixed(1)} Hz × 10)`));
-    };
-    hz.addEventListener('input', onHz); onHz();
-    scan();
-    const rot = box.querySelector('[data-rot]'), rpmEl = box.querySelector('[data-o=rpm]');
-    const stop = loop((dt) => {
-      const target = run ? +hz.value : 0;
-      const ramp = 20 * dt;                         // rampa de aceleración 20 Hz/s
-      freq += Math.max(-ramp, Math.min(ramp, target - freq));
-      const rpm = freq * 120 / 4 * (freq > 0.5 ? 0.967 : 1);
-      angle += rpm / 60 * 360 * dt * 0.08;
-      rot.setAttribute('transform', `rotate(${angle % 360} 30 30)`);
-      rpmEl.textContent = Math.round(rpm) + ' rpm';
-    });
-    return stop;
-  }
-
-  /* =====================================================================
-     Molécula quiral 3D (ácido láctico) · R/S por CIP
-     ===================================================================== */
-  function molecule(root, lang) {
-    const box = el(`<div class="demo">
-      <canvas style="cursor:grab;touch-action:none"></canvas>
-      <div class="demo-ctrl">
-        <button class="mini on" data-a="mirror">${L(lang, 'Reflejar (enantiómero)', 'Mirror (enantiomer)')}</button>
-        <label><input type="checkbox" data-c="spin" checked> ${L(lang, 'Auto-rotación', 'Auto-rotate')}</label>
-        <label><input type="checkbox" data-c="hview"> ${L(lang, 'Vista con H al fondo', 'View with H at the back')}</label>
-      </div>
-      <div class="kpis"><div class="kpi amber"><b data-o="cfg">—</b>${L(lang, 'configuración del C*', 'C* configuration')}</div>
-      <div class="kpi"><b>OH › COOH › CH₃ › H</b>${L(lang, 'prioridades CIP', 'CIP priorities')}</div></div>
+      <pre class="api-log" data-o="log" style="height:96px"></pre>
     </div>`);
     root.appendChild(box);
     const canvas = box.querySelector('canvas');
     let size = hidpi(canvas, 300);
-    const t = 1 / Math.sqrt(3);
-    const base = [
-      { n: 'OH', p: 1, v: [t, t, t], c: '#ff5d5d', r: 22 },
-      { n: 'COOH', p: 2, v: [t, -t, -t], c: '#5aa9ff', r: 27 },
-      { n: 'CH₃', p: 3, v: [-t, t, -t], c: '#8c9aa5', r: 24 },
-      { n: 'H', p: 4, v: [-t, -t, t], c: '#e8eef2', r: 14 }
-    ];
-    let mirror = 1, yaw = 0.6, pitch = 0.35, drag = null;
-    const subs = () => base.map(s => ({ ...s, v: [s.v[0] * mirror, s.v[1], s.v[2]] }));
-    const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    function config() {
-      const s = subs(), [a, b, c, d] = [1, 2, 3, 4].map(p => s.find(x => x.p === p).v);
-      const n = cross(sub3(b, a), sub3(c, a));
-      return dot(n, d) > 0 ? 'R' : 'S';
-    }
-    const rotate = (v, yw, pt) => {
-      let [x, y, z] = v;
-      [x, z] = [x * Math.cos(yw) + z * Math.sin(yw), -x * Math.sin(yw) + z * Math.cos(yw)];
-      [y, z] = [y * Math.cos(pt) - z * Math.sin(pt), y * Math.sin(pt) + z * Math.cos(pt)];
-      return [x, y, z];
+    const L1 = 1.0, L2 = 0.85;
+    const BOX = { x0: 0.35, x1: 1.65, z0: -0.35, z1: 1.15 };
+    const MAXJ = 0.18;                             // salto articular máximo por comando (rad)
+    let q = [1.2, -1.6], mode = 'circle', t = 0, halted = false, fault = null, trail = [];
+    const logEl = box.querySelector('[data-o=log]'), lines = [];
+    const log = (s, cls = '') => { lines.push(`<span class="${cls}">${s}</span>`); if (lines.length > 5) lines.shift(); logEl.innerHTML = lines.join('\n'); };
+    const fk = (a) => { const x1 = L1 * Math.cos(a[0]), z1 = L1 * Math.sin(a[0]); return [[0, 0], [x1, z1], [x1 + L2 * Math.cos(a[0] + a[1]), z1 + L2 * Math.sin(a[0] + a[1])]]; };
+    const ik = (x, z) => {
+      const c2 = (x * x + z * z - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+      if (Math.abs(c2) > 1) return null;
+      const q2 = -Math.acos(c2);                   // rama "codo arriba"
+      const q1 = Math.atan2(z, x) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+      return [q1, q2];
     };
-    function hView() {
-      // orientar H hacia atrás (z negativo = lejos del observador)
-      const h = subs().find(s => s.p === 4).v;
-      yaw = Math.atan2(-h[0], -h[2]);
-      const r1 = rotate(h, yaw, 0);
-      pitch = Math.atan2(r1[1], -r1[2]) * -1;
-    }
-    function draw() {
+    const target = (tt) => {
+      if (mode === 'circle') return [1.0 + 0.32 * Math.cos(tt), 0.45 + 0.32 * Math.sin(tt)];
+      if (mode === 'home') return [0.75, 0.95];
+      const u = ((tt / (2 * Math.PI)) % 1) * 4, k = Math.floor(u), f = u - k, s = 0.3;
+      const P = [[0.7, 0.15], [0.7 + 2 * s, 0.15], [0.7 + 2 * s, 0.15 + 2 * s], [0.7, 0.15 + 2 * s], [0.7, 0.15]];
+      return [P[k][0] + (P[k + 1][0] - P[k][0]) * f, P[k][1] + (P[k + 1][1] - P[k][1]) * f];
+    };
+    const inBox = (p) => p[0] >= BOX.x0 && p[0] <= BOX.x1 && p[1] >= BOX.z0 && p[1] <= BOX.z1;
+
+    box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.t; halted = false; trail = []; box.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('on', x === b));
+      log(`ros2 run an5_paths ${mode === 'circle' ? 'circulo_articular' : mode === 'square' ? 'cuadrado_cartesiano' : 'ir_a_home'}`, 'cmd');
+    }));
+    box.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { fault = b.dataset.f; }));
+    log(L(lang, '[an5_puente] listo · límites cargados · caja de seguridad publicada en /an5/caja_seguridad', '[an5_puente] ready · limits loaded · safety box published on /an5/caja_seguridad'), 'ok');
+
+    const stop = loop((dt) => {
+      const bridge = box.querySelector('[data-c=bridge]').checked;
+      if (!halted) {
+        t += dt * 1.3;
+        let p = target(t), cmd = ik(p[0], p[1]);
+        if (fault === 'box') { p = [1.75, 0.2]; cmd = ik(p[0], p[1]); }
+        if (fault === 'jump') { cmd = [q[0] + 0.9, q[1] - 0.7]; }
+        if (cmd) {
+          const jump = Math.max(Math.abs(cmd[0] - q[0]), Math.abs(cmd[1] - q[1]));
+          const tip = fk(cmd)[2];
+          let reason = null;
+          if (!inBox(tip)) reason = L(lang, 'TCP fuera de la caja de trabajo', 'TCP outside work box');
+          else if (jump > MAXJ && mode !== 'home' && fault) reason = L(lang, `salto articular ${jump.toFixed(2)} rad > ${MAXJ}`, `joint jump ${jump.toFixed(2)} rad > ${MAXJ}`);
+          if (reason && bridge) {
+            halted = true;
+            log(`[an5_puente] ✕ ${L(lang, 'RECHAZADO', 'REJECTED')}: ${reason}`, 'err');
+            log('[an5_puente] → StopMotion()', 'err');
+          } else {
+            if (reason && !bridge) log(`⚠ ${L(lang, 'sin puente: comando enviado directo al robot', 'no bridge: command sent straight to the robot')} (${reason})`, 'err');
+            const k = mode === 'home' ? Math.min(1, dt * 3) : 1;
+            q = [q[0] + (cmd[0] - q[0]) * k, q[1] + (cmd[1] - q[1]) * k];
+          }
+        }
+        fault = null;
+      }
+      const P = fk(q); trail.push(P[2]); if (trail.length > 160) trail.shift();
+      // dibujo
       const { ctx, w, h } = size; ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
-      const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.4, persp = 3.2;
-      const proj = (v) => { const r = rotate(v, yaw, pitch); const f = persp / (persp - r[2]); return { x: cx + r[0] * sc * f, y: cy - r[1] * sc * f, z: r[2], f }; };
-      const C0 = proj([0, 0, 0]);
-      const items = subs().map(s => ({ s, P: proj(s.v) }));
-      items.sort((a, b) => a.P.z - b.P.z);
-      const drawBond = (P) => { ctx.strokeStyle = '#6b7a85'; ctx.lineWidth = 6 * P.f; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(C0.x, C0.y); ctx.lineTo(P.x, P.y); ctx.stroke(); };
-      const ball = (x, y, r, col, label) => {
-        const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(.25, col); g.addColorStop(1, '#0a0d10');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-        if (label) { ctx.fillStyle = '#0a0d10'; ctx.font = `700 ${Math.max(10, r * .62)}px IBM Plex Mono, monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y + 1); }
-      };
-      items.filter(i => i.P.z < 0).forEach(i => { drawBond(i.P); ball(i.P.x, i.P.y, i.s.r * i.P.f, i.s.c, i.s.n); });
-      ball(C0.x, C0.y, 24, '#ffb547', 'C*');
-      items.filter(i => i.P.z >= 0).forEach(i => { drawBond(i.P); ball(i.P.x, i.P.y, i.s.r * i.P.f, i.s.c, i.s.n); });
-      // flecha de giro 1→2→3
-      const pr = [1, 2, 3].map(p => items.find(i => i.s.p === p).P);
-      ctx.strokeStyle = 'rgba(255,181,71,.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
-      ctx.beginPath(); pr.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = C.ink3; ctx.font = '500 11px IBM Plex Mono, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(L(lang, 'ácido láctico · CH₃–C*H(OH)–COOH', 'lactic acid · CH₃–C*H(OH)–COOH'), 12, 10);
-    }
-    const cfgEl = box.querySelector('[data-o=cfg]');
-    const upd = () => { const c = config(); cfgEl.textContent = `(${c})-${L(lang, 'ácido láctico', 'lactic acid')}`; };
-    box.querySelector('[data-a=mirror]').addEventListener('click', () => { mirror *= -1; upd(); if (box.querySelector('[data-c=hview]').checked) hView(); });
-    box.querySelector('[data-c=hview]').addEventListener('change', (e) => { if (e.target.checked) { box.querySelector('[data-c=spin]').checked = false; hView(); } });
-    canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY, yaw, pitch]; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; box.querySelector('[data-c=spin]').checked = false; box.querySelector('[data-c=hview]').checked = false; });
-    canvas.addEventListener('pointermove', (e) => { if (!drag) return; yaw = drag[2] + (e.clientX - drag[0]) * 0.01; pitch = Math.max(-1.5, Math.min(1.5, drag[3] + (e.clientY - drag[1]) * 0.01)); });
-    canvas.addEventListener('pointerup', () => { drag = null; canvas.style.cursor = 'grab'; });
-    upd();
-    const stop = loop((dt) => { if (box.querySelector('[data-c=spin]').checked && !REDUCED) yaw += dt * 0.6; draw(); });
+      const sc = Math.min(w / 2.6, h / 1.9), ox = w * 0.2, oz = h * 0.8;
+      const X = (p) => ox + p[0] * sc, Z = (p) => oz - p[1] * sc;
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = halted ? C.red : 'rgba(255,181,71,.6)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(X([BOX.x0, 0]), Z([0, BOX.z1]), (BOX.x1 - BOX.x0) * sc, (BOX.z1 - BOX.z0) * sc); ctx.setLineDash([]);
+      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillText(L(lang, 'caja de seguridad', 'safety box'), X([BOX.x0, 0]) + 6, Z([0, BOX.z1]) + 14);
+      ctx.fillText('X →', w - 40, oz + 16); ctx.fillText('Z ↑', 8, 16);
+      ctx.strokeStyle = 'rgba(62,230,193,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(X(p), Z(p)) : ctx.moveTo(X(p), Z(p))); ctx.stroke();
+      ctx.fillStyle = '#1b242b'; ctx.fillRect(ox - 34, oz, 68, 16);
+      ctx.lineCap = 'round';
+      [[0, 1, 16], [1, 2, 12]].forEach(([a, b, lw]) => { ctx.strokeStyle = '#a9b6bf'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(X(P[a]), Z(P[a])); ctx.lineTo(X(P[b]), Z(P[b])); ctx.stroke(); ctx.strokeStyle = '#e8eef2'; ctx.lineWidth = lw - 8; ctx.stroke(); });
+      [P[0], P[1]].forEach(p => { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(X(p), Z(p), 8, 0, 7); ctx.fill(); });
+      ctx.fillStyle = halted ? C.red : C.teal; ctx.beginPath(); ctx.arc(X(P[2]), Z(P[2]), 6, 0, 7); ctx.fill();
+      ctx.fillStyle = C.ink2; ctx.textAlign = 'right';
+      ctx.fillText(`q1 ${(q[0] * 180 / Math.PI).toFixed(1)}°  q2 ${(q[1] * 180 / Math.PI).toFixed(1)}°  ${halted ? 'STOP' : 'RUN'}`, w - 10, 16);
+    });
     const onResize = () => { size = hidpi(canvas, 300); };
     window.addEventListener('resize', onResize);
     return () => { stop(); window.removeEventListener('resize', onResize); };
   }
 
   /* =====================================================================
-     Arquitectura (EventUniCauca)
+     ICD Soil · anomalías y calidad del dato
      ===================================================================== */
-  function arch(root, lang) {
-    const nodes = [
-      { id: 'u', t: L(lang, 'Usuario', 'User'), s: L(lang, 'navegador', 'browser'), i: L(lang, 'Asistentes, organizadores y administradores acceden desde el navegador.', 'Attendees, organisers and admins access it from the browser.') },
-      { id: 'fe', t: 'React + Tailwind v4', s: 'SPA', i: L(lang, 'Interfaz de componentes en React con estilos utilitarios de Tailwind CSS v4.', 'Component-based React UI styled with Tailwind CSS v4 utilities.') },
-      { id: 'api', t: 'NestJS API', s: 'REST · TypeScript', i: L(lang, 'Backend modular: controladores, servicios y validación de datos de entrada; arquitectura por módulos de NestJS.', 'Modular backend: controllers, services and input validation; NestJS module architecture.') },
-      { id: 'db', t: 'PostgreSQL', s: L(lang, 'relacional', 'relational'), i: L(lang, 'Modelo relacional para eventos, participantes y su gestión.', 'Relational model for events, participants and their management.') }
-    ];
+  function icd(root, lang) {
+    const REG = ['Cauca', 'Valle', 'Nariño', 'Huila', 'Antioquia', 'Meta'];
     const box = el(`<div class="demo">
-      <div class="flow">${nodes.map((n, i) => `${i ? '<span class="link"></span>' : ''}<div class="node" data-n="${n.id}" tabindex="0"><b>${n.t}</b><small>${n.s}</small></div>`).join('')}</div>
-      <div class="demo-ctrl"><button class="mini on" data-a="req">${L(lang, 'Simular petición', 'Simulate request')}</button></div>
-      <div class="arch-info" data-o="info">${L(lang, 'Pasa el cursor por cada capa.', 'Hover over each layer.')}</div>
+      <canvas></canvas>
+      <div class="demo-ctrl">
+        <span class="row">${['pH', 'MO %', 'P ppm'].map((v, i) => `<button class="mini ${i ? '' : 'on'}" data-v="${i}">${v}</button>`).join('')}</span>
+        <label>${L(lang, 'Umbral (k·MAD)', 'Threshold (k·MAD)')} <input type="range" min="2" max="6" step="0.1" value="3.5" data-r="k"><b data-o="k"></b></label>
+        <button class="mini" data-a="new">${L(lang, 'Nuevos datos', 'New data')}</button>
+      </div>
+      <div class="kpis" data-o="kpis"></div>
     </div>`);
     root.appendChild(box);
-    const info = box.querySelector('[data-o=info]');
-    box.querySelectorAll('.node').forEach(nd => {
-      const n = nodes.find(x => x.id === nd.dataset.n);
-      const show = () => { info.textContent = n.i; box.querySelectorAll('.node').forEach(x => x.classList.toggle('on', x === nd)); };
-      nd.addEventListener('mouseenter', show); nd.addEventListener('focus', show);
-    });
+    const canvas = box.querySelector('canvas');
+    let size = hidpi(canvas, 300), v = 0, data;
+    const VARS = [{ m: 5.6, s: 0.6, lo: 3, hi: 9 }, { m: 4.5, s: 1.6, lo: 0, hi: 15 }, { m: 22, s: 9, lo: 0, hi: 90 }];
+    const rn = () => { let u = 0, w = 0; while (!u) u = Math.random(); while (!w) w = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w); };
+    function gen() {
+      data = VARS.map((V) => REG.map((r, ri) => {
+        const bad = 0.02 + Math.random() * 0.12, miss = Math.random() * 0.18;
+        return Array.from({ length: 70 }, () => {
+          if (Math.random() < miss) return null;
+          let x = V.m + rn() * V.s * (0.8 + ri * 0.05);
+          if (Math.random() < bad) x = V.m + (Math.random() < .5 ? -1 : 1) * V.s * (4 + Math.random() * 5);
+          return Math.max(V.lo, Math.min(V.hi, x));
+        });
+      }));
+    }
+    const median = (a) => { const b = [...a].sort((x, y) => x - y); const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+    function draw() {
+      const k = +box.querySelector('[data-r=k]').value; box.querySelector('[data-o=k]').textContent = k.toFixed(1);
+      const V = VARS[v], groups = data[v];
+      const all = groups.flat().filter(x => x !== null), med = median(all), mad = median(all.map(x => Math.abs(x - med))) * 1.4826;
+      const { ctx, w, h } = size; ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
+      const l = 90, r = w - 70, top = 20, bot = h - 26;
+      const X = (x) => l + ((x - V.lo) / (V.hi - V.lo)) * (r - l), rowH = (bot - top) / REG.length;
+      ctx.fillStyle = 'rgba(62,230,193,.07)'; ctx.fillRect(X(med - k * mad), top, X(med + k * mad) - X(med - k * mad), bot - top);
+      ctx.strokeStyle = 'rgba(62,230,193,.5)'; ctx.setLineDash([4, 4]); [med - k * mad, med + k * mad].forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), top); ctx.lineTo(X(x), bot); ctx.stroke(); }); ctx.setLineDash([]);
+      const scores = [];
+      groups.forEach((g, ri) => {
+        const y0 = top + ri * rowH + rowH / 2;
+        ctx.fillStyle = C.ink2; ctx.font = '500 11px IBM Plex Mono, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(REG[ri], l - 10, y0);
+        let n = 0, an = 0;
+        g.forEach((x, i) => {
+          if (x === null) return; n++;
+          const out = Math.abs(x - med) > k * mad; if (out) an++;
+          const jy = y0 + (((i * 37) % 17) - 8) * (rowH / 24);
+          ctx.fillStyle = out ? C.red : 'rgba(169,182,191,.55)'; ctx.beginPath(); ctx.arc(X(x), jy, out ? 3.4 : 2.4, 0, 7); ctx.fill();
+        });
+        const comp = n / g.length, val = 1 - an / Math.max(1, n), score = 0.5 * comp + 0.5 * val;
+        scores.push(score);
+        const col = score > 0.9 ? C.teal : score > 0.8 ? C.amber : C.red;
+        ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = '600 12px IBM Plex Mono, monospace'; ctx.fillText(score.toFixed(2), r + 12, y0);
+      });
+      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(L(lang, 'ICD', 'ICD'), r + 30, 14);
+      for (let i = 0; i <= 4; i++) { const x = V.lo + (V.hi - V.lo) * i / 4; ctx.fillText(x.toFixed(v === 2 ? 0 : 1), X(x), h - 8); }
+      const best = scores.indexOf(Math.max(...scores)), worst = scores.indexOf(Math.min(...scores));
+      box.querySelector('[data-o=kpis]').innerHTML =
+        `<div class="kpi teal"><b>${REG[best]} · ${scores[best].toFixed(2)}</b>${L(lang, 'mejor ICD', 'best ICD')}</div>` +
+        `<div class="kpi red"><b>${REG[worst]} · ${scores[worst].toFixed(2)}</b>${L(lang, 'peor ICD', 'worst ICD')}</div>` +
+        `<div class="kpi"><b>ICD = ½·${L(lang, 'completitud', 'completeness')} + ½·${L(lang, 'validez', 'validity')}</b>${L(lang, 'fórmula simplificada de la demo', 'simplified demo formula')}</div>`;
+    }
+    box.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { v = +b.dataset.v; box.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); draw(); }));
+    box.querySelector('[data-r=k]').addEventListener('input', draw);
+    box.querySelector('[data-a=new]').addEventListener('click', () => { gen(); draw(); });
+    const onResize = () => { size = hidpi(canvas, 300); draw(); };
+    window.addEventListener('resize', onResize);
+    gen(); draw();
+    return () => window.removeEventListener('resize', onResize);
+  }
+
+  /* =====================================================================
+     EduControl · condición de carrera vs SELECT … FOR UPDATE
+     ===================================================================== */
+  function race(root, lang) {
+    const box = el(`<div class="demo">
+      <div class="demo-ctrl">
+        <label><input type="checkbox" data-c="lock" checked> <b>SELECT … FOR UPDATE</b></label>
+        <button class="mini on" data-a="run">${L(lang, 'Cobrar al mismo tiempo', 'Charge simultaneously')}</button>
+      </div>
+      <div class="race">
+        <div class="lane"><h5>${L(lang, 'Tesorero A · paga $300.000', 'Treasurer A · pays $300,000')}</h5><ol data-o="a"></ol></div>
+        <div class="lane db"><h5>${L(lang, 'Obligación #42 · valor $400.000', 'Obligation #42 · total $400,000')}</h5><div class="saldo" data-o="saldo">$400.000</div><small data-o="lockst"></small></div>
+        <div class="lane"><h5>${L(lang, 'Tesorero B · paga $250.000', 'Treasurer B · pays $250,000')}</h5><ol data-o="b"></ol></div>
+      </div>
+      <div class="arch-info" data-o="res">${L(lang, 'Pulsa el botón para lanzar dos transacciones concurrentes.', 'Press the button to launch two concurrent transactions.')}</div>
+    </div>`);
+    root.appendChild(box);
     let timers = [];
-    box.querySelector('[data-a=req]').addEventListener('click', () => {
+    const fmt = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('es-CO');
+    function run() {
       timers.forEach(clearTimeout); timers = [];
-      const seq = ['u', 'fe', 'api', 'db', 'api', 'fe', 'u'];
-      const log = [
-        'GET /eventos', L(lang, 'fetch → API', 'fetch → API'), L(lang, 'controlador → servicio → validación', 'controller → service → validation'),
-        'SELECT … FROM eventos', '200 OK · JSON', L(lang, 'render de la lista', 'list render'), L(lang, '✓ listo', '✓ done')
+      const lock = box.querySelector('[data-c=lock]').checked;
+      const A = box.querySelector('[data-o=a]'), B = box.querySelector('[data-o=b]'), S = box.querySelector('[data-o=saldo]'), LS = box.querySelector('[data-o=lockst]'), R = box.querySelector('[data-o=res]');
+      A.innerHTML = B.innerHTML = ''; S.textContent = fmt(400000); S.className = 'saldo'; LS.textContent = ''; R.textContent = '…';
+      let saldo = 400000;
+      const add = (ol, txt, cls = '') => { const li = document.createElement('li'); li.className = cls; li.innerHTML = txt; ol.appendChild(li); };
+      const steps = lock ? [
+        [A, 'BEGIN'], [B, 'BEGIN'],
+        [A, 'SELECT … FOR UPDATE → <b>$400.000</b>', '', () => LS.textContent = L(lang, '🔒 fila bloqueada por A', '🔒 row locked by A')],
+        [B, L(lang, 'SELECT … FOR UPDATE → <i>esperando el bloqueo…</i>', 'SELECT … FOR UPDATE → <i>waiting for lock…</i>'), 'wait'],
+        [A, '300.000 ≤ 400.000 ✓ INSERT pago', 'ok', () => { saldo -= 300000; S.textContent = fmt(saldo); }],
+        [A, 'COMMIT', 'ok', () => LS.textContent = L(lang, '🔓 bloqueo liberado', '🔓 lock released')],
+        [B, L(lang, '… lee saldo → <b>$100.000</b>', '… reads balance → <b>$100,000</b>')],
+        [B, L(lang, '250.000 > 100.000 ✕ pago rechazado', '250,000 > 100,000 ✕ payment rejected'), 'err'],
+        [B, 'ROLLBACK', 'err']
+      ] : [
+        [A, 'BEGIN'], [B, 'BEGIN'],
+        [A, 'SELECT saldo → <b>$400.000</b>'], [B, 'SELECT saldo → <b>$400.000</b>'],
+        [A, '300.000 ≤ 400.000 ✓ INSERT pago', 'ok', () => { saldo -= 300000; S.textContent = fmt(saldo); }],
+        [B, L(lang, '250.000 ≤ 400.000 ✓ INSERT pago (dato viejo)', '250,000 ≤ 400,000 ✓ INSERT payment (stale read)'), 'warn', () => { saldo -= 250000; S.textContent = fmt(saldo); S.className = 'saldo bad'; }],
+        [A, 'COMMIT', 'ok'], [B, 'COMMIT', 'warn']
       ];
-      seq.forEach((id, i) => timers.push(setTimeout(() => {
-        box.querySelectorAll('.node').forEach(x => x.classList.toggle('on', x.dataset.n === id));
-        info.innerHTML = `<span class="mono" style="color:${C.teal}">${String(i + 1).padStart(2, '0')}</span> · ${log[i]}`;
-      }, i * 520)));
-    });
+      steps.forEach(([ol, txt, cls, fx], i) => timers.push(setTimeout(() => { add(ol, txt, cls); fx && fx(); }, 450 * (i + 1))));
+      timers.push(setTimeout(() => {
+        R.innerHTML = lock
+          ? `<span style="color:${C.teal}">✓ ${L(lang, 'Saldo final $100.000: nunca se cobra de más. Así lo implementa EduControl.', 'Final balance $100,000: never overcharged. This is how EduControl does it.')}</span>`
+          : `<span style="color:${C.red}">✕ ${L(lang, 'Saldo final -$150.000: se cobraron $550.000 sobre una deuda de $400.000.', 'Final balance -$150,000: $550,000 charged on a $400,000 debt.')}</span>`;
+      }, 450 * (steps.length + 1)));
+    }
+    box.querySelector('[data-a=run]').addEventListener('click', run);
     return () => timers.forEach(clearTimeout);
   }
 
   /* =====================================================================
-     Pipeline IoT + ML (erosión costera)
+     Kafka + Spark Structured Streaming · ventanas de 5 minutos
      ===================================================================== */
-  function pipeline(root, lang) {
-    const nodes = [
-      { t: L(lang, 'Sensores costeros', 'Coastal sensors'), s: L(lang, 'nodos de bajo consumo', 'low-power nodes'), i: L(lang, 'Nodos en la línea de costa que miden variables relacionadas con oleaje y erosión.', 'Nodes along the shoreline measuring variables related to waves and erosion.') },
-      { t: 'Gateway LoRaWAN', s: L(lang, 'largo alcance', 'long range'), i: L(lang, 'LoRaWAN cubre kilómetros con muy poca energía: ideal para zonas rurales sin cobertura móvil estable.', 'LoRaWAN covers kilometres with very little power: ideal for rural areas without stable mobile coverage.') },
-      { t: L(lang, 'Servidor de red', 'Network server'), s: L(lang, 'ingesta de datos', 'data ingestion'), i: L(lang, 'Recibe, deduplica y almacena las series de tiempo.', 'Receives, deduplicates and stores the time series.') },
-      { t: 'LSTM', s: L(lang, 'pronóstico', 'forecasting'), i: L(lang, 'Red neuronal recurrente que aprende patrones temporales para anticipar eventos críticos.', 'Recurrent neural network that learns temporal patterns to anticipate critical events.') },
-      { t: L(lang, 'Alertas', 'Alerts'), s: L(lang, 'comunidad de Dibulla', 'Dibulla community'), i: L(lang, 'Canal de alerta temprana pensado junto con la comunidad.', 'Early-warning channel designed together with the community.') }
-    ];
+  function stream(root, lang) {
+    const TOLLS = ['Pubenza', 'Tunía', 'Villa Rica', 'Cencar', 'Mediacanoa'];
+    const COL = [C.amber, C.teal, C.blue, C.violet, '#ff8a5c'];
     const box = el(`<div class="demo">
-      <div class="flow">${nodes.map((n, i) => `${i ? '<span class="link"></span>' : ''}<div class="node" tabindex="0" data-i="${i}"><b>${n.t}</b><small>${n.s}</small></div>`).join('')}</div>
-      <div class="arch-info" data-o="info">${L(lang, 'Pasa el cursor por cada etapa.', 'Hover over each stage.')}</div>
+      <canvas></canvas>
+      <div class="demo-ctrl">
+        <label>${L(lang, 'Mensajes/s', 'Msgs/s')} <input type="range" min="2" max="30" value="12" data-r="rate"><b data-o="rate"></b></label>
+        <button class="mini" data-a="pause">${L(lang, 'Pausar', 'Pause')}</button>
+      </div>
+      <div class="kpis" data-o="kpis"></div>
     </div>`);
     root.appendChild(box);
-    const info = box.querySelector('[data-o=info]');
-    box.querySelectorAll('.node').forEach(nd => {
-      const show = () => { info.textContent = nodes[+nd.dataset.i].i; box.querySelectorAll('.node').forEach(x => x.classList.toggle('on', x === nd)); };
-      nd.addEventListener('mouseenter', show); nd.addEventListener('focus', show);
+    const canvas = box.querySelector('canvas');
+    let size = hidpi(canvas, 300), msgs = [], acc = 0, clock = 0, paused = false, sent = 0;
+    const WIN = 5;                                    // 5 "minutos" = 5 s de simulación
+    let cur = new Array(TOLLS.length).fill(0), closed = [];
+    box.querySelector('[data-a=pause]').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? L(lang, 'Reanudar', 'Resume') : L(lang, 'Pausar', 'Pause'); });
+    const stop = loop((dt) => {
+      const rate = +box.querySelector('[data-r=rate]').value; box.querySelector('[data-o=rate]').textContent = rate;
+      const { ctx, w, h } = size;
+      const xP = 70, xK0 = w * 0.3, xK1 = w * 0.52, xS = w * 0.6;
+      if (!paused) {
+        clock += dt; acc += dt * rate;
+        while (acc >= 1) { acc -= 1; const t = Math.floor(Math.random() * TOLLS.length); msgs.push({ t, n: 5 + Math.floor(Math.random() * 40), x: xP, y: 60 + Math.random() * 120, ph: 0 }); sent++; }
+        msgs.forEach(m => { m.x += dt * (m.x < xK1 ? 260 : 340); });
+        msgs = msgs.filter(m => { if (m.x >= xS) { cur[m.t] += m.n; return false; } return true; });
+        if (clock >= WIN) { clock -= WIN; closed.unshift(cur); if (closed.length > 3) closed.pop(); cur = new Array(TOLLS.length).fill(0); }
+      }
+      ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
+      ctx.font = '600 11px IBM Plex Mono, monospace'; ctx.textAlign = 'center';
+      const boxN = (x, y, bw, bh, t1, t2, col) => { ctx.strokeStyle = col; ctx.fillStyle = '#11171c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, bw, bh, 8) : ctx.rect(x, y, bw, bh); ctx.fill(); ctx.stroke(); ctx.fillStyle = C.ink; ctx.fillText(t1, x + bw / 2, y + 18); ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.fillText(t2, x + bw / 2, y + 32); ctx.font = '600 11px IBM Plex Mono, monospace'; };
+      boxN(10, 90, 110, 44, 'Producer', 'kafka-python', C.ink3);
+      boxN(xK0, 60, xK1 - xK0, 110, 'Kafka', 'trafico_vehicular', C.amber);
+      // particiones
+      for (let i = 0; i < 3; i++) { ctx.strokeStyle = C.grid2; ctx.strokeRect(xK0 + 10, 108 + i * 18, xK1 - xK0 - 20, 12); }
+      msgs.forEach(m => { ctx.fillStyle = COL[m.t]; ctx.fillRect(m.x - 4, m.x < xK0 ? m.y : Math.min(160, Math.max(110, m.y)), 8, 8); });
+      // Spark: ventana actual
+      const bx = xS + 10, bw = w - bx - 12;
+      ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(L(lang, 'Spark · ventana actual', 'Spark · current window'), bx, 22);
+      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace';
+      ctx.fillText(`window(5 min) · ${Math.floor(clock)}:${String(Math.floor((clock % 1) * 60)).padStart(2, '0')}`, bx, 38);
+      ctx.fillStyle = C.grid2; ctx.fillRect(bx, 44, bw, 4); ctx.fillStyle = C.amber; ctx.fillRect(bx, 44, bw * (clock / WIN), 4);
+      const mx = Math.max(60, ...cur, ...closed.flat());
+      TOLLS.forEach((name, i) => {
+        const y = 62 + i * 28;
+        ctx.fillStyle = C.ink2; ctx.fillText(name, bx, y + 10);
+        const barX = bx + 86, barW = bw - 130;
+        ctx.fillStyle = '#17212a'; ctx.fillRect(barX, y, barW, 14);
+        ctx.fillStyle = COL[i]; ctx.fillRect(barX, y, barW * (cur[i] / mx), 14);
+        ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText(cur[i], bx + bw, y + 11); ctx.textAlign = 'left';
+      });
+      // ventanas cerradas
+      ctx.fillStyle = C.ink3; ctx.fillText(L(lang, 'ventanas cerradas (total vehículos)', 'closed windows (total vehicles)'), 10, h - 66);
+      closed.forEach((c, j) => {
+        const tot = c.reduce((a, b) => a + b, 0), x0 = 10 + j * 120;
+        let xx = x0; c.forEach((n, i) => { const ww = (n / Math.max(1, tot)) * 100; ctx.fillStyle = COL[i]; ctx.fillRect(xx, h - 54, ww, 14); xx += ww; });
+        ctx.fillStyle = C.ink2; ctx.fillText(`t-${j + 1} · ${tot}`, x0, h - 26);
+      });
+      box.querySelector('[data-o=kpis]').innerHTML = `<div class="kpi amber"><b>${sent}</b>${L(lang, 'mensajes publicados', 'messages published')}</div><div class="kpi teal"><b>${closed.length ? closed[0].reduce((a, b) => a + b, 0) : '—'}</b>${L(lang, 'vehículos, última ventana', 'vehicles, last window')}</div>`;
     });
+    const onResize = () => { size = hidpi(canvas, 300); };
+    window.addEventListener('resize', onResize);
+    return () => { stop(); window.removeEventListener('resize', onResize); };
+  }
+
+  /* =====================================================================
+     OdontoCitas · máquina de estados de la cita
+     ===================================================================== */
+  function fsm(root, lang) {
+    const S = {
+      Pendiente: { x: 70, y: 70, en: 'Pending' }, Confirmada: { x: 250, y: 70, en: 'Confirmed' }, EnAtencion: { x: 430, y: 70, en: 'In care' },
+      Atendida: { x: 610, y: 70, en: 'Attended' }, Cancelada: { x: 160, y: 200, en: 'Cancelled' }, NoAsistio: { x: 430, y: 200, en: 'No-show' }
+    };
+    const T = { Pendiente: ['Confirmada', 'Cancelada'], Confirmada: ['EnAtencion', 'Cancelada', 'NoAsistio'], EnAtencion: ['Atendida'], Atendida: [], Cancelada: [], NoAsistio: [] };
+    const lbl = (k) => lang === 'en' ? S[k].en : (k === 'EnAtencion' ? 'En atención' : k === 'NoAsistio' ? 'No asistió' : k);
+    const box = el(`<div class="demo">
+      <svg viewBox="0 0 690 250" class="ladder"></svg>
+      <div class="demo-ctrl"><span><b>CIT-2026-0416</b> · Dra. Valeria Mosquera · 10:30</span><span class="row" data-o="btns"></span><button class="mini" data-a="reset">${L(lang, 'Nueva cita', 'New appointment')}</button></div>
+      <div class="arch-info" data-o="hist"></div>
+    </div>`);
+    root.appendChild(box);
+    const svg = box.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
+    let cur = 'Pendiente', hist = [];
+    function render() {
+      let html = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7a85"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3ee6c1"/></marker></defs>`;
+      Object.entries(T).forEach(([a, bs]) => bs.forEach(b => {
+        const A = S[a], B = S[b], active = a === cur;
+        const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+        html += `<line x1="${A.x + ux * 62}" y1="${A.y + uy * 24}" x2="${B.x - ux * 62}" y2="${B.y - uy * 24}" stroke="${active ? '#3ee6c1' : '#2b3a44'}" stroke-width="${active ? 2.5 : 1.5}" marker-end="url(#${active ? 'ar2' : 'ar'})"/>`;
+      }));
+      Object.keys(S).forEach(k => {
+        const s = S[k], on = k === cur, done = hist.includes(k), term = !T[k].length;
+        html += `<rect x="${s.x - 62}" y="${s.y - 22}" width="124" height="44" rx="${term ? 22 : 9}" fill="${on ? 'rgba(255,181,71,.14)' : '#11171c'}" stroke="${on ? '#ffb547' : done ? '#3ee6c1' : '#2b3a44'}" stroke-width="2"/>`;
+        html += `<text x="${s.x}" y="${s.y + 4}" text-anchor="middle" fill="${on ? '#ffb547' : '#e8eef2'}" style="font:600 12px IBM Plex Mono, monospace">${lbl(k)}</text>`;
+      });
+      svg.innerHTML = html;
+      box.querySelector('[data-o=btns]').innerHTML = T[cur].length
+        ? T[cur].map(n => `<button class="mini" data-to="${n}">→ ${lbl(n)}</button>`).join('')
+        : `<span style="color:${C.ink3}">${L(lang, 'Estado final', 'Final state')}</span>`;
+      box.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => { hist.push(cur); cur = b.dataset.to; render(); }));
+      box.querySelector('[data-o=hist]').innerHTML = [...hist, cur].map(lbl).join(' → ') +
+        (cur === 'Cancelada' ? ` <span style="color:${C.teal}">· ${L(lang, 'la franja vuelve a quedar libre', 'the slot is freed again')}</span>` : '');
+    }
+    box.querySelector('[data-a=reset]').addEventListener('click', () => { cur = 'Pendiente'; hist = []; render(); });
+    render();
     return () => {};
   }
 
@@ -915,6 +753,6 @@
     return () => clearTimeout(tm);
   }
 
-  window.DEMOS = { mpc, spwm, tracking, ospf, plc, molecule, arch, pipeline, pos };
+  window.DEMOS = { tracking, arch, robot, icd, race, stream, fsm, pos };
   window.heroPID = heroPID;
 })();
