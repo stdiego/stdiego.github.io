@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diego Tulcán — Automatización, control y software</title>
-  <meta name="description" content="Portafolio de Diego Fernando Tulcán Silva: ingeniero en Automática Industrial y estudiante de Ingeniería de Sistemas. Control predictivo, PLC y Modbus, visión por computador, redes y desarrollo full-stack.">
+  <title>Diego Tulcán, ingeniero en automática industrial</title>
+  <meta name="description" content="Diego Fernando Tulcán Silva, ingeniero en Automática Industrial (Universidad del Cauca). Proyectos con demos interactivas: robot FR5 en ROS 2, YOLO + ByteTrack, NestJS + React, FastAPI, Kafka + Spark y ciencia de datos.">
   <meta name="author" content="Diego Fernando Tulcán Silva">
-  <meta name="theme-color" content="#0a0d10">
-  <meta property="og:title" content="Diego Tulcán — Automatización, control y software">
-  <meta property="og:description" content="Proyectos insignia con demos interactivas: robot FR5 en ROS 2, YOLO + ByteTrack, NestJS + React, FastAPI, Kafka + Spark y ciencia de datos.">
+  <meta name="theme-color" content="#FCFCFA">
+  <meta property="og:title" content="Diego Tulcán, ingeniero en automática industrial">
+  <meta property="og:description" content="Control de procesos y software: robótica en ROS 2, visión por computador, backends y datos.">
   <meta property="og:url" content="https://stdiego.github.io/">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/main.css">
   <script type="application/ld+json">
   {
@@ -26,199 +26,110 @@
     "url": "https://stdiego.github.io",
     "email": "mailto:tdiego@unicauca.edu.co",
     "alumniOf": ["Universidad del Cauca", "Universidad Santiago de Cali"],
-    "sameAs": ["https://www.linkedin.com/in/diegotulcan", "https://github.com/stdiego", "https://www.credly.com/users/diego-fernando-tulcan-silva"],
-    "knowsAbout": ["ROS 2", "Industrial robotics", "Computer Vision", "Full-stack development", "FastAPI", "Apache Kafka", "Data Science"]
+    "sameAs": ["https://www.linkedin.com/in/diegotulcan", "https://github.com/stdiego"],
+    "knowsAbout": ["ROS 2", "Industrial robotics", "Computer vision", "Full-stack development", "FastAPI", "Apache Kafka", "Data science"]
   }
   </script>
 </head>
 <body>
-  <a class="skip" href="#work">Saltar al contenido</a>
-  <canvas id="bg" aria-hidden="true"></canvas>
-  <div class="cursor-glow" aria-hidden="true"></div>
+  <a class="skip" href="#proyectos" data-i18n="skip">Saltar al contenido</a>
 
-  <!-- ============ NAV ============ -->
-  <header class="nav" id="nav">
-    <a href="#top" class="brand" aria-label="Inicio">
-      <span class="brand-mark">DT</span>
-      <span class="brand-name">diego<span class="dim">.tulcan</span></span>
-    </a>
-    <nav class="nav-links" aria-label="Secciones">
-      <a href="#work" data-i18n="nav.work">Proyectos</a>
-      <a href="#skills" data-i18n="nav.skills">Habilidades</a>
-      <a href="#path" data-i18n="nav.path">Trayectoria</a>
-      <a href="#contact" data-i18n="nav.contact">Contacto</a>
+  <header class="top">
+    <a class="name-link" href="#inicio">Diego Tulcán</a>
+    <nav aria-label="Secciones">
+      <a href="#proyectos" data-i18n="nav.work">Proyectos</a>
+      <a href="#herramientas" data-i18n="nav.skills">Herramientas</a>
+      <a href="#experiencia" data-i18n="nav.path">Experiencia</a>
+      <a href="#contacto" data-i18n="nav.contact">Contacto</a>
     </nav>
-    <div class="nav-actions">
-      <button class="kbd-btn" id="openPalette" type="button" aria-label="Abrir paleta de comandos">
-        <span data-i18n="nav.cmd">Comandos</span> <kbd>Ctrl</kbd><kbd>K</kbd>
-      </button>
-      <button class="lang" id="langToggle" type="button" aria-label="Cambiar idioma">
-        <span data-lang="es">ES</span><span data-lang="en">EN</span>
-      </button>
-    </div>
-    <div class="progress" id="progress"></div>
+    <button class="lang" id="langToggle" type="button" aria-label="Cambiar idioma / Change language">
+      <span data-lang="es">ES</span> / <span data-lang="en">EN</span>
+    </button>
   </header>
 
-  <main id="top">
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="led"></span><span data-i18n="hero.eyebrow">Ingeniero en Automática Industrial · Ingeniería de Sistemas</span></p>
-        <h1 class="hero-title">
-          <span class="split">Diego Fernando</span>
-          <span class="split accent">Tulcán Silva</span>
-        </h1>
-        <p class="rotator"><span data-i18n="hero.build">Diseño</span> <span class="rotator-word" id="rotator"></span><span class="caret"></span></p>
-        <p class="lead" data-i18n="hero.lead">Conecto el mundo físico con el software: control de procesos, automatización industrial, visión por computador y aplicaciones full-stack.</p>
-        <div class="hero-cta">
-          <a href="#work" class="btn btn-primary magnetic"><span data-i18n="hero.cta1">Ver proyectos</span> <span aria-hidden="true">→</span></a>
-          <a href="CV_Diego_Tulcan_ATS_2026.pdf" class="btn btn-ghost magnetic" target="_blank" rel="noopener"><span data-i18n="hero.cta2">Descargar CV</span> <span aria-hidden="true">↓</span></a>
-        </div>
-        <p class="status"><span class="led ok"></span><span data-i18n="hero.status">Disponible · Popayán, Colombia · Presencial / remoto</span></p>
+  <main id="inicio">
+    <section class="intro">
+      <h1 class="display">Diego Fernando<br>Tulcán Silva</h1>
+      <div class="intro-text">
+        <p class="lead" data-i18n="hero.lead"></p>
+        <ul class="intro-links">
+          <li><a href="mailto:tdiego@unicauca.edu.co">tdiego@unicauca.edu.co</a></li>
+          <li><a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" rel="noopener" data-i18n="hero.cv">Hoja de vida (PDF)</a></li>
+        </ul>
+        <p class="where" data-i18n="hero.where"></p>
       </div>
+    </section>
 
-      <!-- Panel HMI con lazo PID en vivo -->
-      <div class="panel hmi" id="loopPanel">
-        <div class="panel-head">
-          <span class="tag" data-i18n="loop.title">LAZO-01 · Control PID en vivo</span>
-          <span class="panel-leds"><i></i><i></i><i class="on"></i></span>
-        </div>
-        <canvas id="loopCanvas" class="loop-canvas" aria-label="Simulación de un lazo de control PID"></canvas>
-        <div class="readouts">
-          <div><span>SP</span><b id="roSP">—</b></div>
-          <div><span>PV</span><b id="roPV">—</b></div>
-          <div><span>CV</span><b id="roCV">—</b></div>
-          <div><span data-i18n="loop.overshoot">Sobrepico</span><b id="roOS">—</b></div>
-        </div>
+    <figure class="recorder" id="loopPanel">
+      <canvas id="loopCanvas" aria-label="Registrador gráfico de un lazo PID simulado"></canvas>
+      <div class="recorder-bar">
+        <dl class="readouts">
+          <div class="r-sp"><dt data-i18n="loop.sp">Consigna</dt><dd><span id="roSP">–</span> %</dd></div>
+          <div class="r-pv"><dt data-i18n="loop.pv">Variable</dt><dd><span id="roPV">–</span> %</dd></div>
+          <div class="r-cv"><dt data-i18n="loop.cv">Salida</dt><dd><span id="roCV">–</span> %</dd></div>
+          <div><dt data-i18n="loop.os">Sobrepico</dt><dd><span id="roOS">–</span> %</dd></div>
+        </dl>
         <div class="gains">
-          <label>Kp <input type="range" id="kp" min="0" max="8" step="0.1" value="2.4"><output for="kp"></output></label>
-          <label>Ki <input type="range" id="ki" min="0" max="4" step="0.05" value="0.9"><output for="ki"></output></label>
-          <label>Kd <input type="range" id="kd" min="0" max="2" step="0.05" value="0.35"><output for="kd"></output></label>
+          <label>K<sub>p</sub> <input type="range" id="kp" min="0" max="8" step="0.1" value="2.4"> <output for="kp"></output></label>
+          <label>K<sub>i</sub> <input type="range" id="ki" min="0" max="4" step="0.05" value="0.9"> <output for="ki"></output></label>
+          <label>K<sub>d</sub> <input type="range" id="kd" min="0" max="2" step="0.05" value="0.35"> <output for="kd"></output></label>
         </div>
-        <div class="panel-foot">
-          <small data-i18n="loop.hint">Arrastra la línea ámbar (setpoint) o ajusta las ganancias.</small>
-          <div class="row">
-            <button class="mini" id="loopDist" type="button" data-i18n="loop.dist">Perturbación</button>
-            <button class="mini" id="loopReset" type="button" data-i18n="loop.reset">Reiniciar</button>
-          </div>
+        <div class="recorder-actions">
+          <button class="btn" id="loopDist" type="button" data-i18n="loop.dist">Meter una perturbación</button>
+          <button class="btn btn-quiet" id="loopReset" type="button" data-i18n="loop.reset">Reiniciar</button>
         </div>
       </div>
+      <figcaption data-i18n="loop.caption"></figcaption>
+    </figure>
+
+    <section class="block" id="proyectos" aria-labelledby="t-work">
+      <div class="block-head">
+        <h2 id="t-work" data-i18n="work.title">Proyectos</h2>
+        <p data-i18n="work.lead"></p>
+      </div>
+      <ul class="projects" id="projectList"></ul>
     </section>
 
-    <!-- ============ STATS ============ -->
-    <section class="stats" aria-label="Resumen">
-      <div class="stat"><b data-count="8">0</b><span data-i18n="stats.flag">proyectos insignia</span></div>
-      <div class="stat"><b data-count="2">0</b><span data-i18n="stats.deg">ingenierías</span></div>
-      <div class="stat"><b data-count="86">0</b><span data-i18n="stats.dom">repositorios públicos</span></div>
-      <div class="stat"><b data-count="9">0</b><span data-i18n="stats.demo">demos interactivas</span></div>
-    </section>
-
-    <!-- ============ WORK ============ -->
-    <section class="section" id="work">
-      <header class="section-head reveal">
-        <p class="kicker" data-i18n="work.kicker">01 — Proyectos insignia</p>
-        <h2 data-i18n="work.title">Trabajo seleccionado</h2>
-        <p class="section-lead" data-i18n="work.lead"></p>
-      </header>
-      <div class="filters reveal" id="filters" role="tablist" aria-label="Filtrar proyectos"></div>
-      <div class="skill-filter" id="skillFilter" hidden></div>
-      <div class="grid" id="projectGrid"></div>
-      <p class="empty" id="projectsEmpty" hidden data-i18n="work.empty"></p>
-    </section>
-
-    <!-- ============ SKILLS ============ -->
-    <section class="section" id="skills">
-      <header class="section-head reveal">
-        <p class="kicker" data-i18n="skills.kicker">02 — Habilidades</p>
-        <h2 data-i18n="skills.title">Caja de herramientas</h2>
-        <p class="section-lead" data-i18n="skills.lead"></p>
-      </header>
+    <section class="block" id="herramientas" aria-labelledby="t-skills">
+      <div class="block-head"><h2 id="t-skills" data-i18n="skills.title">Herramientas</h2></div>
       <div class="skills" id="skillsGrid"></div>
     </section>
 
-    <!-- ============ PATH ============ -->
-    <section class="section" id="path">
-      <header class="section-head reveal">
-        <p class="kicker" data-i18n="path.kicker">03 — Trayectoria</p>
-        <h2 data-i18n="path.title">Experiencia y formación</h2>
-      </header>
-      <div class="seg reveal" id="pathTabs">
-        <button type="button" class="on" data-path="all" data-i18n="path.all">Todo</button>
-        <button type="button" data-path="work" data-i18n="path.work">Experiencia</button>
-        <button type="button" data-path="edu" data-i18n="path.edu">Formación</button>
+    <section class="block" id="experiencia" aria-labelledby="t-path">
+      <div class="block-head"><h2 id="t-path" data-i18n="path.title">Experiencia y formación</h2></div>
+      <div class="path">
+        <div><h3 data-i18n="path.work">Experiencia</h3><ol class="timeline" id="tlWork"></ol></div>
+        <div><h3 data-i18n="path.edu">Formación</h3><ol class="timeline" id="tlEdu"></ol></div>
       </div>
-      <ol class="timeline" id="timeline"></ol>
-
-      <h3 class="sub reveal" data-i18n="certs.title">Certificaciones y diplomados</h3>
-      <div class="certs" id="certs"></div>
+      <h3 class="certs-title" data-i18n="certs.title">Certificaciones y diplomados</h3>
+      <ul class="certs" id="certs"></ul>
     </section>
 
-    <!-- ============ CONTACT ============ -->
-    <section class="section contact" id="contact">
-      <div class="contact-copy reveal">
-        <p class="kicker" data-i18n="contact.kicker">04 — Contacto</p>
-        <h2 data-i18n="contact.title">¿Construimos algo juntos?</h2>
-        <p class="section-lead" data-i18n="contact.lead"></p>
-        <div class="contact-links">
-          <button type="button" class="contact-mail magnetic" id="copyMail">
-            <span class="mono">tdiego@unicauca.edu.co</span>
-            <small data-i18n="contact.copy">Copiar correo</small>
-          </button>
-          <div class="socials">
-            <a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn ↗</a>
-            <a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub ↗</a>
-            <a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank" rel="noopener">Credly ↗</a>
-            <a href="https://wa.me/573166181266" target="_blank" rel="noopener">WhatsApp ↗</a>
-            <a href="CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" rel="noopener">CV (PDF) ↓</a>
-          </div>
-        </div>
+    <section class="block contact" id="contacto" aria-labelledby="t-contact">
+      <div class="block-head">
+        <h2 id="t-contact" data-i18n="contact.title">Contacto</h2>
+        <p data-i18n="contact.lead"></p>
       </div>
-      <div class="panel terminal reveal" id="terminal">
-        <div class="panel-head">
-          <span class="tag">diego@portfolio: ~</span>
-          <span class="panel-leds"><i></i><i></i><i class="on"></i></span>
-        </div>
-        <div class="term-out" id="termOut" aria-live="polite"></div>
-        <form class="term-in" id="termForm" autocomplete="off">
-          <label for="termInput" class="prompt">$</label>
-          <input id="termInput" type="text" spellcheck="false" aria-label="Comando de terminal">
-        </form>
+      <div class="contact-body">
+        <a class="mail" href="mailto:tdiego@unicauca.edu.co">tdiego@unicauca.edu.co</a>
+        <button class="btn btn-quiet" id="copyMail" type="button" data-i18n="contact.copy">Copiar correo</button>
+        <ul class="contact-links">
+          <li><a href="https://wa.me/573166181266" target="_blank" rel="noopener">WhatsApp +57 316 618 1266</a></li>
+          <li><a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank" rel="noopener">Credly</a></li>
+        </ul>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>© 2026 Diego Fernando Tulcán Silva</span>
-    <span data-i18n="footer.made">Hecho a mano con HTML, CSS y JavaScript — sin frameworks.</span>
+  <footer class="foot">
+    <p>© 2026 Diego Fernando Tulcán Silva. <span data-i18n="footer">Sitio hecho a mano con HTML, CSS y JavaScript.</span></p>
   </footer>
 
-  <!-- ============ CASE STUDY DRAWER ============ -->
-  <div class="drawer" id="drawer" aria-hidden="true">
-    <div class="drawer-backdrop" data-close></div>
-    <article class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="caseTitle">
-      <header class="drawer-head">
-        <span class="tag" id="caseCode"></span>
-        <div class="row">
-          <button type="button" class="mini" id="casePrev" aria-label="Anterior">←</button>
-          <button type="button" class="mini" id="caseNext" aria-label="Siguiente">→</button>
-          <button type="button" class="mini" data-close aria-label="Cerrar">✕</button>
-        </div>
-      </header>
-      <div class="drawer-body" id="caseBody"></div>
-    </article>
-  </div>
-
-  <!-- ============ COMMAND PALETTE ============ -->
-  <div class="palette" id="palette" aria-hidden="true">
-    <div class="palette-backdrop" data-pclose></div>
-    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
-      <input id="paletteInput" type="text" autocomplete="off" spellcheck="false">
-      <ul id="paletteList" role="listbox"></ul>
-      <footer><kbd>↑</kbd><kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir · <kbd>Esc</kbd> cerrar</footer>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/demos.js"></script>

@@ -6,8 +6,8 @@
   'use strict';
 
   const C = {
-    bg: '#0a0d10', grid: '#17212a', grid2: '#1f2b33', ink: '#e8eef2', ink2: '#a9b6bf', ink3: '#6b7a85',
-    amber: '#ffb547', teal: '#3ee6c1', blue: '#5aa9ff', red: '#ff5d5d', violet: '#b18cff'
+    bg: '#F7F8F5', grid: '#E9ECE6', grid2: '#D5D9D1', ink: '#1C2024', ink2: '#4A535C', ink3: '#7D868F',
+    amber: '#B4690E', teal: '#2440B8', blue: '#6B86E0', red: '#C53A2A', violet: '#7A57C2', green: '#1E7F57'
   };
   const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = (lang, es, en) => (lang === 'en' ? en : es);
@@ -46,128 +46,106 @@
   function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
 
   /* =====================================================================
-     HERO · Lazo PID en vivo
+     PORTADA · registrador gráfico con un lazo PID en vivo
      ===================================================================== */
   function heroPID(panel) {
     const canvas = panel.querySelector('#loopCanvas');
     const kp = panel.querySelector('#kp'), ki = panel.querySelector('#ki'), kd = panel.querySelector('#kd');
     const ro = { sp: panel.querySelector('#roSP'), pv: panel.querySelector('#roPV'), cv: panel.querySelector('#roCV'), os: panel.querySelector('#roOS') };
-    let size = hidpi(canvas, 250);
-    const WIN = 14;                    // segundos visibles
-    const N = 600;                     // muestras en la ventana
-    let s;
-    const reset = () => {
-      s = { sp: 62, x1: 30, x2: 30, i: 30, prevPv: 30, d: 0, dist: 0, t: 0, hist: [], acc: 0,
-            stepFrom: 30, stepTo: 62, peak: 30, os: 0 };
-    };
+    const H = () => (window.innerWidth < 720 ? 220 : 320);
+    let size = hidpi(canvas, H());
+    const PX_PER_S = 46;               // velocidad del papel
+    const DT = 0.01;
+    let s, paper = 0;
+    const reset = () => { s = { sp: 62, x1: 30, x2: 30, i: 30, prevPv: 30, d: 0, dist: 0, hist: [], acc: 0, stepFrom: 30, stepTo: 62, peak: 30, os: 0 }; };
     reset();
     const outs = [kp, ki, kd].map(r => r.parentElement.querySelector('output'));
     const syncOut = () => [kp, ki, kd].forEach((r, i) => outs[i].textContent = (+r.value).toFixed(2));
     [kp, ki, kd].forEach(r => r.addEventListener('input', syncOut)); syncOut();
-
     const setSP = (v) => {
-      v = Math.max(5, Math.min(95, v));
+      v = Math.max(8, Math.min(92, v));
       if (Math.abs(v - s.sp) > 0.5) { s.stepFrom = s.x2 + s.dist; s.stepTo = v; s.peak = s.stepFrom; }
       s.sp = v;
     };
-
-    // Simulación: planta de segundo orden 1/((1.4s+1)(0.6s+1)) + perturbación
-    const DT = 0.01;
     function step() {
-      const pv = s.x2 + s.dist;
-      const e = s.sp - pv;
+      const pv = s.x2 + s.dist, e = s.sp - pv;
       const Kp = +kp.value, Ki = +ki.value, Kd = +kd.value;
-      // derivada sobre la medición, filtrada
-      const dpv = (pv - s.prevPv) / DT; s.prevPv = pv;
-      s.d += (dpv - s.d) * 0.15;
-      let u = Kp * e + s.i - Kd * s.d;
-      const uSat = Math.max(0, Math.min(100, u));
-      if (u === uSat) s.i += Ki * e * DT;          // anti-windup condicional
+      const dpv = (pv - s.prevPv) / DT; s.prevPv = pv; s.d += (dpv - s.d) * 0.15;
+      const u = Kp * e + s.i - Kd * s.d, uSat = Math.max(0, Math.min(100, u));
+      if (u === uSat) s.i += Ki * e * DT;
       s.i = Math.max(-50, Math.min(150, s.i));
-      s.x1 += DT * (-s.x1 + uSat) / 1.4;
-      s.x2 += DT * (-s.x2 + s.x1) / 0.6;
-      s.dist *= 0.997;
-      s.t += DT;
-      const pvNow = s.x2 + s.dist;
-      // sobrepico respecto al último escalón
-      const dir = Math.sign(s.stepTo - s.stepFrom);
-      if (dir !== 0) {
-        if ((pvNow - s.peak) * dir > 0) s.peak = pvNow;
-        s.os = Math.max(0, ((s.peak - s.stepTo) * dir) / Math.abs(s.stepTo - s.stepFrom) * 100);
-      }
-      return { sp: s.sp, pv: pvNow, cv: uSat };
+      s.x1 += DT * (-s.x1 + uSat) / 1.4; s.x2 += DT * (-s.x2 + s.x1) / 0.6; s.dist *= 0.997;
+      const now = s.x2 + s.dist, dir = Math.sign(s.stepTo - s.stepFrom);
+      if (dir) { if ((now - s.peak) * dir > 0) s.peak = now; s.os = Math.max(0, ((s.peak - s.stepTo) * dir) / Math.abs(s.stepTo - s.stepFrom) * 100); }
+      return { sp: s.sp, pv: now, cv: uSat };
     }
-
-    let last = null;
-    const draw = () => {
-      const { ctx, w, h } = size;
-      ctx.clearRect(0, 0, w, h);
-      gridLines(ctx, w, h, 28);
-      const pad = 10, y = v => h - pad - (v / 100) * (h - pad * 2);
-      const H = s.hist, n = H.length;
-      const x = i => w * (i / (N - 1)) - (N - n) * 0 ;
-      const off = N - n;
-      const X = i => (w * (i + off)) / (N - 1);
-      // CV
-      ctx.strokeStyle = 'rgba(90,169,255,.55)'; ctx.lineWidth = 1.3; ctx.beginPath();
-      H.forEach((p, i) => i ? ctx.lineTo(X(i), y(p.cv)) : ctx.moveTo(X(i), y(p.cv))); ctx.stroke();
-      // SP
-      ctx.setLineDash([6, 5]); ctx.strokeStyle = C.amber; ctx.lineWidth = 1.6; ctx.beginPath();
-      H.forEach((p, i) => i ? ctx.lineTo(X(i), y(p.sp)) : ctx.moveTo(X(i), y(p.sp))); ctx.stroke(); ctx.setLineDash([]);
-      // PV con relleno
-      const grd = ctx.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(62,230,193,.22)'); grd.addColorStop(1, 'rgba(62,230,193,0)');
-      ctx.beginPath(); H.forEach((p, i) => i ? ctx.lineTo(X(i), y(p.pv)) : ctx.moveTo(X(i), y(p.pv)));
-      ctx.lineTo(X(n - 1), h); ctx.lineTo(X(0), h); ctx.closePath(); ctx.fillStyle = grd; ctx.fill();
-      ctx.strokeStyle = C.teal; ctx.lineWidth = 2.2; ctx.beginPath();
-      H.forEach((p, i) => i ? ctx.lineTo(X(i), y(p.pv)) : ctx.moveTo(X(i), y(p.pv))); ctx.stroke();
-      // Manija del setpoint
-      const ys = y(s.sp);
-      ctx.fillStyle = C.amber; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(w - 46, ys - 10, 40, 20, 5) : ctx.rect(w - 46, ys - 10, 40, 20); ctx.fill();
-      ctx.fillStyle = '#121212'; ctx.font = '600 11px IBM Plex Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('SP ↕', w - 26, ys + 1);
-      // Punto PV
-      if (n) { const p = H[n - 1]; ctx.fillStyle = C.teal; ctx.beginPath(); ctx.arc(X(n - 1), y(p.pv), 4, 0, 7); ctx.fill(); }
-    };
-
+    const geom = () => { const { w, h } = size; return { penX: Math.round(Math.min(w * 0.82, w - 92)), top: 28, bot: h - 14, left: 44 }; };
+    const Y = (v, g) => g.bot - (v / 100) * (g.bot - g.top);
+    function draw() {
+      const { ctx, w, h } = size, g = geom();
+      ctx.fillStyle = '#FAFBF8'; ctx.fillRect(0, 0, w, h);
+      // cuadrícula del papel que avanza hacia la izquierda
+      const base = Math.floor(paper / 10);
+      for (let k = 0; ; k++) {
+        const x = g.penX + 10 - (paper % 10) - k * 10; if (x < g.left) break; if (x > g.penX) continue;
+        ctx.strokeStyle = (base + k) % 5 === 0 ? '#D3D8CF' : '#EAEDE7'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, g.top); ctx.lineTo(Math.round(x) + .5, g.bot); ctx.stroke();
+      }
+      for (let v = 0; v <= 100; v += 5) {
+        ctx.strokeStyle = v % 25 === 0 ? '#D3D8CF' : '#EAEDE7';
+        const y = Math.round(Y(v, g)) + .5; ctx.beginPath(); ctx.moveTo(g.left, y); ctx.lineTo(w, y); ctx.stroke();
+        if (v % 25 === 0) { ctx.fillStyle = '#7D868F'; ctx.font = '500 11px Archivo, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v + ' %', g.left - 8, y); }
+      }
+      // papel sin escribir a la derecha de las plumillas
+      ctx.fillStyle = 'rgba(250,251,248,.6)'; ctx.fillRect(g.penX, g.top, w - g.penX, g.bot - g.top);
+      // trazos
+      const n = s.hist.length, X = (i) => g.penX - (n - 1 - i) * (PX_PER_S / 60) * 1;
+      const pen = (key, col, lw, dash) => {
+        ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash || []); ctx.lineJoin = 'round';
+        ctx.beginPath(); let started = false;
+        for (let i = 0; i < n; i++) { const x = X(i); if (x < g.left) continue; const y = Y(s.hist[i][key], g); if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y); }
+        ctx.stroke(); ctx.setLineDash([]);
+      };
+      pen('cv', '#1E7F57', 1.2);
+      pen('sp', '#C53A2A', 1.6, [7, 5]);
+      pen('pv', '#2440B8', 2.4);
+      // carro de plumillas
+      ctx.strokeStyle = '#A3AAA1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.penX + .5, 8); ctx.lineTo(g.penX + .5, h - 6); ctx.stroke();
+      if (n) {
+        const last = s.hist[n - 1];
+        [['pv', '#2440B8'], ['sp', '#C53A2A'], ['cv', '#1E7F57']].forEach(([k, c]) => {
+          const y = Y(last[k], g); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(g.penX, y); ctx.lineTo(g.penX + 12, y - 5); ctx.lineTo(g.penX + 12, y + 5); ctx.closePath(); ctx.fill();
+        });
+      }
+      // asa de la consigna
+      const ys = Y(s.sp, g);
+      ctx.fillStyle = '#C53A2A'; ctx.font = '600 12px Archivo, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(LANG() === 'en' ? 'setpoint' : 'consigna', g.penX + 18, ys);
+    }
+    const LANG = () => document.documentElement.lang;
     const stop = loop((dt) => {
-      const steps = REDUCED ? 2 : Math.round(dt / DT * 1.4);
+      const steps = REDUCED ? 2 : Math.round(dt / DT);
+      let last = null;
       for (let k = 0; k < steps; k++) {
-        last = step();
-        s.acc += DT;
-        if (s.acc >= WIN / N) { s.acc = 0; s.hist.push(last); if (s.hist.length > N) s.hist.shift(); }
+        last = step(); s.acc += DT;
+        if (s.acc >= 1 / 60) { s.acc = 0; s.hist.push(last); if (s.hist.length > 1400) s.hist.shift(); paper += PX_PER_S / 60; }
       }
       draw();
-      if (last) {
-        ro.sp.textContent = last.sp.toFixed(1) + '%'; ro.pv.textContent = last.pv.toFixed(1) + '%';
-        ro.cv.textContent = last.cv.toFixed(1) + '%'; ro.os.textContent = s.os.toFixed(1) + '%';
-      }
+      if (last) { ro.sp.textContent = last.sp.toFixed(1); ro.pv.textContent = last.pv.toFixed(1); ro.cv.textContent = last.cv.toFixed(0); ro.os.textContent = s.os.toFixed(1); }
     });
-
-    // Arrastrar setpoint
     let dragging = false;
-    const toSP = (ev) => {
-      const r = canvas.getBoundingClientRect();
-      const yy = (ev.clientY - r.top);
-      return 100 * (1 - (yy - 10) / (r.height - 20));
-    };
+    const toSP = (ev) => { const r = canvas.getBoundingClientRect(), g = geom(); return 100 * (g.bot - (ev.clientY - r.top)) / (g.bot - g.top); };
     canvas.addEventListener('pointerdown', (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); setSP(toSP(e)); });
     canvas.addEventListener('pointermove', (e) => { if (dragging) setSP(toSP(e)); });
     canvas.addEventListener('pointerup', () => dragging = false);
-    canvas.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') setSP(s.sp + 5); if (e.key === 'ArrowDown') setSP(s.sp - 5); });
     canvas.tabIndex = 0;
+    canvas.addEventListener('keydown', (e) => { if (e.key === 'ArrowUp') { e.preventDefault(); setSP(s.sp + 5); } if (e.key === 'ArrowDown') { e.preventDefault(); setSP(s.sp - 5); } });
     panel.querySelector('#loopDist').addEventListener('click', () => { s.dist -= 18; });
     panel.querySelector('#loopReset').addEventListener('click', () => { reset(); kp.value = 2.4; ki.value = 0.9; kd.value = 0.35; syncOut(); });
-
-    // Escalones automáticos mientras nadie interactúa
     let idle = 0;
-    const auto = setInterval(() => {
-      if (dragging) { idle = 0; return; }
-      idle++;
-      if (idle % 2 === 0) setSP(s.sp > 50 ? 28 + Math.random() * 10 : 62 + Math.random() * 18);
-    }, 4200);
-    panel.addEventListener('pointerdown', () => idle = -3);
-
-    const onResize = () => { size = hidpi(canvas, 250); };
+    const auto = setInterval(() => { if (dragging) { idle = 0; return; } idle++; if (idle > 0 && idle % 2 === 0) setSP(s.sp > 50 ? 26 + Math.random() * 12 : 60 + Math.random() * 20); }, 4200);
+    panel.addEventListener('pointerdown', () => idle = -4);
+    const onResize = () => { size = hidpi(canvas, H()); };
     window.addEventListener('resize', onResize);
     return () => { stop(); clearInterval(auto); window.removeEventListener('resize', onResize); };
   }
@@ -268,15 +246,15 @@
 
       // dibujo
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#0d1216'; ctx.fillRect(0, 34, w, h - 52);
+      ctx.fillStyle = '#2E3338'; ctx.fillRect(0, 34, w, h - 52);
       ctx.strokeStyle = C.grid2; ctx.lineWidth = 1;
       const off = (performance.now() / 1000 * spd) % 40;
       for (let x = -40 + off; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 34); ctx.lineTo(x - 18, h - 18); ctx.stroke(); }
       objs.forEach(o => banana(ctx, o));
       if (occ) {
-        const g = ctx.createLinearGradient(occX, 0, occX + occW, 0); g.addColorStop(0, '#1b242b'); g.addColorStop(.5, '#26323b'); g.addColorStop(1, '#1b242b');
+        const g = ctx.createLinearGradient(occX, 0, occX + occW, 0); g.addColorStop(0, '#C9CEC6'); g.addColorStop(.5, '#DDE0D9'); g.addColorStop(1, '#C9CEC6');
         ctx.fillStyle = g; ctx.fillRect(occX, 0, occW, h);
-        ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = C.ink3; ctx.font = '500 10px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(L(lang, 'oclusión', 'occlusion'), occX + occW / 2, 18);
       }
       if (trail) tracks.forEach(t => { if (t.trail.length < 2) return; ctx.strokeStyle = CLS[t.cls].c + '88'; ctx.lineWidth = 1.5; ctx.beginPath(); t.trail.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); });
@@ -285,12 +263,12 @@
         ctx.strokeStyle = lost ? C.ink2 : CLS[t.cls].c; ctx.lineWidth = 2; ctx.setLineDash(lost ? [5, 4] : []);
         ctx.strokeRect(t.x - t.w / 2, t.y - t.h / 2, t.w, t.h); ctx.setLineDash([]);
         const lbl = `#${t.id} ${CLS[t.cls].n} ${lost ? '…' : t.conf.toFixed(2)}`;
-        ctx.font = '600 10px IBM Plex Mono, monospace'; const tw = ctx.measureText(lbl).width + 8;
-        ctx.fillStyle = lost ? '#2b3a44' : CLS[t.cls].c; ctx.fillRect(t.x - t.w / 2, t.y - t.h / 2 - 15, tw, 15);
-        ctx.fillStyle = lost ? C.ink : '#111'; ctx.textAlign = 'left'; ctx.fillText(lbl, t.x - t.w / 2 + 4, t.y - t.h / 2 - 4);
+        ctx.font = '600 10px Archivo, system-ui, sans-serif'; const tw = ctx.measureText(lbl).width + 8;
+        ctx.fillStyle = lost ? '#5D6670' : CLS[t.cls].c; ctx.fillRect(t.x - t.w / 2, t.y - t.h / 2 - 15, tw, 15);
+        ctx.fillStyle = lost ? '#FFFFFF' : '#111'; ctx.textAlign = 'left'; ctx.fillText(lbl, t.x - t.w / 2 + 4, t.y - t.h / 2 - 4);
       });
       ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.moveTo(lineX, 26); ctx.lineTo(lineX, h - 8); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = C.red; ctx.font = '600 10px IBM Plex Mono, monospace'; ctx.textAlign = 'center'; ctx.fillText(L(lang, 'línea de conteo', 'count line'), lineX, 18);
+      ctx.fillStyle = C.red; ctx.font = '600 10px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(L(lang, 'línea de conteo', 'count line'), lineX, 18);
     });
     const onResize = () => { size = hidpi(canvas, 270); };
     window.addEventListener('resize', onResize);
@@ -302,10 +280,10 @@
      ===================================================================== */
   function arch(root, lang) {
     const nodes = [
-      { id: 'fe', t: 'React 19 + Tailwind v4', s: 'Vite · SPA' },
+      { id: 'fe', t: 'React 19 + Tailwind v4', s: 'Vite, SPA' },
       { id: 'guard', t: 'JWT Guard', s: L(lang, 'auth + roles', 'auth + roles') },
-      { id: 'api', t: 'NestJS', s: 'controllers · services' },
-      { id: 'orm', t: 'TypeORM', s: 'entities · repos' },
+      { id: 'api', t: 'NestJS', s: 'controllers, services' },
+      { id: 'orm', t: 'TypeORM', s: 'entities, repos' },
       { id: 'db', t: 'PostgreSQL', s: 'eventos_db' }
     ];
     const box = el(`<div class="demo">
@@ -441,17 +419,17 @@
       const { ctx, w, h } = size; ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
       const sc = Math.min(w / 2.6, h / 1.9), ox = w * 0.2, oz = h * 0.8;
       const X = (p) => ox + p[0] * sc, Z = (p) => oz - p[1] * sc;
-      ctx.setLineDash([6, 5]); ctx.strokeStyle = halted ? C.red : 'rgba(255,181,71,.6)'; ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 5]); ctx.strokeStyle = halted ? C.red : 'rgba(180,105,14,.7)'; ctx.lineWidth = 1.5;
       ctx.strokeRect(X([BOX.x0, 0]), Z([0, BOX.z1]), (BOX.x1 - BOX.x0) * sc, (BOX.z1 - BOX.z0) * sc); ctx.setLineDash([]);
-      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'left';
+      ctx.fillStyle = C.ink3; ctx.font = '500 10px Archivo, system-ui, sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(L(lang, 'caja de seguridad', 'safety box'), X([BOX.x0, 0]) + 6, Z([0, BOX.z1]) + 14);
       ctx.fillText('X →', w - 40, oz + 16); ctx.fillText('Z ↑', 8, 16);
-      ctx.strokeStyle = 'rgba(62,230,193,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(X(p), Z(p)) : ctx.moveTo(X(p), Z(p))); ctx.stroke();
-      ctx.fillStyle = '#1b242b'; ctx.fillRect(ox - 34, oz, 68, 16);
+      ctx.strokeStyle = 'rgba(36,64,184,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); trail.forEach((p, i) => i ? ctx.lineTo(X(p), Z(p)) : ctx.moveTo(X(p), Z(p))); ctx.stroke();
+      ctx.fillStyle = '#5D6670'; ctx.fillRect(ox - 34, oz, 68, 16);
       ctx.lineCap = 'round';
-      [[0, 1, 16], [1, 2, 12]].forEach(([a, b, lw]) => { ctx.strokeStyle = '#a9b6bf'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(X(P[a]), Z(P[a])); ctx.lineTo(X(P[b]), Z(P[b])); ctx.stroke(); ctx.strokeStyle = '#e8eef2'; ctx.lineWidth = lw - 8; ctx.stroke(); });
+      [[0, 1, 16], [1, 2, 12]].forEach(([a, b, lw]) => { ctx.strokeStyle = '#5D6670'; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(X(P[a]), Z(P[a])); ctx.lineTo(X(P[b]), Z(P[b])); ctx.stroke(); ctx.strokeStyle = '#E9ECE6'; ctx.lineWidth = lw - 8; ctx.stroke(); });
       [P[0], P[1]].forEach(p => { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(X(p), Z(p), 8, 0, 7); ctx.fill(); });
-      ctx.fillStyle = halted ? C.red : C.teal; ctx.beginPath(); ctx.arc(X(P[2]), Z(P[2]), 6, 0, 7); ctx.fill();
+      ctx.fillStyle = halted ? C.red : C.green; ctx.beginPath(); ctx.arc(X(P[2]), Z(P[2]), 6, 0, 7); ctx.fill();
       ctx.fillStyle = C.ink2; ctx.textAlign = 'right';
       ctx.fillText(`q1 ${(q[0] * 180 / Math.PI).toFixed(1)}°  q2 ${(q[1] * 180 / Math.PI).toFixed(1)}°  ${halted ? 'STOP' : 'RUN'}`, w - 10, 16);
     });
@@ -498,25 +476,25 @@
       const { ctx, w, h } = size; ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
       const l = 90, r = w - 70, top = 20, bot = h - 26;
       const X = (x) => l + ((x - V.lo) / (V.hi - V.lo)) * (r - l), rowH = (bot - top) / REG.length;
-      ctx.fillStyle = 'rgba(62,230,193,.07)'; ctx.fillRect(X(med - k * mad), top, X(med + k * mad) - X(med - k * mad), bot - top);
-      ctx.strokeStyle = 'rgba(62,230,193,.5)'; ctx.setLineDash([4, 4]); [med - k * mad, med + k * mad].forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), top); ctx.lineTo(X(x), bot); ctx.stroke(); }); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(36,64,184,.06)'; ctx.fillRect(X(med - k * mad), top, X(med + k * mad) - X(med - k * mad), bot - top);
+      ctx.strokeStyle = 'rgba(36,64,184,.5)'; ctx.setLineDash([4, 4]); [med - k * mad, med + k * mad].forEach(x => { ctx.beginPath(); ctx.moveTo(X(x), top); ctx.lineTo(X(x), bot); ctx.stroke(); }); ctx.setLineDash([]);
       const scores = [];
       groups.forEach((g, ri) => {
         const y0 = top + ri * rowH + rowH / 2;
-        ctx.fillStyle = C.ink2; ctx.font = '500 11px IBM Plex Mono, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(REG[ri], l - 10, y0);
+        ctx.fillStyle = C.ink2; ctx.font = '500 11px Archivo, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(REG[ri], l - 10, y0);
         let n = 0, an = 0;
         g.forEach((x, i) => {
           if (x === null) return; n++;
           const out = Math.abs(x - med) > k * mad; if (out) an++;
           const jy = y0 + (((i * 37) % 17) - 8) * (rowH / 24);
-          ctx.fillStyle = out ? C.red : 'rgba(169,182,191,.55)'; ctx.beginPath(); ctx.arc(X(x), jy, out ? 3.4 : 2.4, 0, 7); ctx.fill();
+          ctx.fillStyle = out ? C.red : 'rgba(93,102,112,.45)'; ctx.beginPath(); ctx.arc(X(x), jy, out ? 3.4 : 2.4, 0, 7); ctx.fill();
         });
         const comp = n / g.length, val = 1 - an / Math.max(1, n), score = 0.5 * comp + 0.5 * val;
         scores.push(score);
-        const col = score > 0.9 ? C.teal : score > 0.8 ? C.amber : C.red;
-        ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = '600 12px IBM Plex Mono, monospace'; ctx.fillText(score.toFixed(2), r + 12, y0);
+        const col = score > 0.9 ? C.green : score > 0.8 ? C.amber : C.red;
+        ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.font = '600 12px Archivo, system-ui, sans-serif'; ctx.fillText(score.toFixed(2), r + 12, y0);
       });
-      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = C.ink3; ctx.font = '500 10px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.fillText(L(lang, 'ICD', 'ICD'), r + 30, 14);
       for (let i = 0; i <= 4; i++) { const x = V.lo + (V.hi - V.lo) * i / 4; ctx.fillText(x.toFixed(v === 2 ? 0 : 1), X(x), h - 8); }
       const best = scores.indexOf(Math.max(...scores)), worst = scores.indexOf(Math.min(...scores));
@@ -592,7 +570,7 @@
      ===================================================================== */
   function stream(root, lang) {
     const TOLLS = ['Pubenza', 'Tunía', 'Villa Rica', 'Cencar', 'Mediacanoa'];
-    const COL = [C.amber, C.teal, C.blue, C.violet, '#ff8a5c'];
+    const COL = [C.amber, C.teal, C.green, C.violet, C.red];
     const box = el(`<div class="demo">
       <canvas></canvas>
       <div class="demo-ctrl">
@@ -619,8 +597,8 @@
         if (clock >= WIN) { clock -= WIN; closed.unshift(cur); if (closed.length > 3) closed.pop(); cur = new Array(TOLLS.length).fill(0); }
       }
       ctx.clearRect(0, 0, w, h); gridLines(ctx, w, h, 30);
-      ctx.font = '600 11px IBM Plex Mono, monospace'; ctx.textAlign = 'center';
-      const boxN = (x, y, bw, bh, t1, t2, col) => { ctx.strokeStyle = col; ctx.fillStyle = '#11171c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, bw, bh, 8) : ctx.rect(x, y, bw, bh); ctx.fill(); ctx.stroke(); ctx.fillStyle = C.ink; ctx.fillText(t1, x + bw / 2, y + 18); ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace'; ctx.fillText(t2, x + bw / 2, y + 32); ctx.font = '600 11px IBM Plex Mono, monospace'; };
+      ctx.font = '600 11px Archivo, system-ui, sans-serif'; ctx.textAlign = 'center';
+      const boxN = (x, y, bw, bh, t1, t2, col) => { ctx.strokeStyle = col; ctx.fillStyle = '#FFFFFF'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, bw, bh, 8) : ctx.rect(x, y, bw, bh); ctx.fill(); ctx.stroke(); ctx.fillStyle = C.ink; ctx.fillText(t1, x + bw / 2, y + 18); ctx.fillStyle = C.ink3; ctx.font = '500 10px Archivo, system-ui, sans-serif'; ctx.fillText(t2, x + bw / 2, y + 32); ctx.font = '600 11px Archivo, system-ui, sans-serif'; };
       boxN(10, 90, 110, 44, 'Producer', 'kafka-python', C.ink3);
       boxN(xK0, 60, xK1 - xK0, 110, 'Kafka', 'trafico_vehicular', C.amber);
       // particiones
@@ -629,7 +607,7 @@
       // Spark: ventana actual
       const bx = xS + 10, bw = w - bx - 12;
       ctx.fillStyle = C.ink; ctx.textAlign = 'left'; ctx.fillText(L(lang, 'Spark · ventana actual', 'Spark · current window'), bx, 22);
-      ctx.fillStyle = C.ink3; ctx.font = '500 10px IBM Plex Mono, monospace';
+      ctx.fillStyle = C.ink3; ctx.font = '500 10px Archivo, system-ui, sans-serif';
       ctx.fillText(`window(5 min) · ${Math.floor(clock)}:${String(Math.floor((clock % 1) * 60)).padStart(2, '0')}`, bx, 38);
       ctx.fillStyle = C.grid2; ctx.fillRect(bx, 44, bw, 4); ctx.fillStyle = C.amber; ctx.fillRect(bx, 44, bw * (clock / WIN), 4);
       const mx = Math.max(60, ...cur, ...closed.flat());
@@ -637,7 +615,7 @@
         const y = 62 + i * 28;
         ctx.fillStyle = C.ink2; ctx.fillText(name, bx, y + 10);
         const barX = bx + 86, barW = bw - 130;
-        ctx.fillStyle = '#17212a'; ctx.fillRect(barX, y, barW, 14);
+        ctx.fillStyle = '#E9ECE6'; ctx.fillRect(barX, y, barW, 14);
         ctx.fillStyle = COL[i]; ctx.fillRect(barX, y, barW * (cur[i] / mx), 14);
         ctx.fillStyle = C.ink; ctx.textAlign = 'right'; ctx.fillText(cur[i], bx + bw, y + 11); ctx.textAlign = 'left';
       });
@@ -674,16 +652,16 @@
     const svg = box.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
     let cur = 'Pendiente', hist = [];
     function render() {
-      let html = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b7a85"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3ee6c1"/></marker></defs>`;
+      let html = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A3AAA1"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2440B8"/></marker></defs>`;
       Object.entries(T).forEach(([a, bs]) => bs.forEach(b => {
         const A = S[a], B = S[b], active = a === cur;
         const dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
-        html += `<line x1="${A.x + ux * 62}" y1="${A.y + uy * 24}" x2="${B.x - ux * 62}" y2="${B.y - uy * 24}" stroke="${active ? '#3ee6c1' : '#2b3a44'}" stroke-width="${active ? 2.5 : 1.5}" marker-end="url(#${active ? 'ar2' : 'ar'})"/>`;
+        html += `<line x1="${A.x + ux * 62}" y1="${A.y + uy * 24}" x2="${B.x - ux * 62}" y2="${B.y - uy * 24}" stroke="${active ? '#2440B8' : '#C9CEC6'}" stroke-width="${active ? 2.5 : 1.5}" marker-end="url(#${active ? 'ar2' : 'ar'})"/>`;
       }));
       Object.keys(S).forEach(k => {
         const s = S[k], on = k === cur, done = hist.includes(k), term = !T[k].length;
-        html += `<rect x="${s.x - 62}" y="${s.y - 22}" width="124" height="44" rx="${term ? 22 : 9}" fill="${on ? 'rgba(255,181,71,.14)' : '#11171c'}" stroke="${on ? '#ffb547' : done ? '#3ee6c1' : '#2b3a44'}" stroke-width="2"/>`;
-        html += `<text x="${s.x}" y="${s.y + 4}" text-anchor="middle" fill="${on ? '#ffb547' : '#e8eef2'}" style="font:600 12px IBM Plex Mono, monospace">${lbl(k)}</text>`;
+        html += `<rect x="${s.x - 62}" y="${s.y - 22}" width="124" height="44" rx="${term ? 22 : 9}" fill="${on ? 'rgba(36,64,184,.08)' : '#FFFFFF'}" stroke="${on ? '#2440B8' : done ? '#1E7F57' : '#C9CEC6'}" stroke-width="2"/>`;
+        html += `<text x="${s.x}" y="${s.y + 4}" text-anchor="middle" fill="${on ? '#2440B8' : '#1C2024'}" style="font:600 12px Archivo, system-ui, sans-serif">${lbl(k)}</text>`;
       });
       svg.innerHTML = html;
       box.querySelector('[data-o=btns]').innerHTML = T[cur].length

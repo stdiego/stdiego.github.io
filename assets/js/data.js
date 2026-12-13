@@ -1,5 +1,5 @@
 /* =========================================================================
-   Contenido del portafolio — Diego Fernando Tulcán Silva
+   Contenido del portafolio – Diego Fernando Tulcán Silva
    Edita este archivo para actualizar textos, proyectos y trayectoria.
    Cada texto tiene versión { es, en }.
    ========================================================================= */
@@ -27,7 +27,7 @@ window.SITE = {
       repo: 'ROS2-Guia9',
       domains: ['control'],
       featured: true,
-      kind: { es: 'Robótica · ROS 2 Humble', en: 'Robotics · ROS 2 Humble' },
+      kind: { es: 'Robótica, ROS 2', en: 'Robotics, ROS 2' },
       title: { es: 'Control seguro y trayectorias del robot colaborativo Fairino FR5 en ROS 2', en: 'Safe control and trajectories for the Fairino FR5 collaborative robot in ROS 2' },
       summary: {
         es: 'Workspace ROS 2 para mover un brazo industrial real: cinemática inversa analítica, trayectorias circulares y rutas enseñadas a mano, todo pasando por un puente de seguridad.',
@@ -150,8 +150,8 @@ window.SITE = {
       repo: 'ICD-SOIL',
       domains: ['ai', 'data'],
       featured: false,
-      kind: { es: 'Ciencia de datos · Concurso 2025', en: 'Data science · 2025 contest' },
-      title: { es: 'ICD Soil — índice de calidad del dato para suelos agrícolas de Colombia', en: 'ICD Soil — data quality index for Colombian agricultural soils' },
+      kind: { es: 'Ciencia de datos', en: 'Data science' },
+      title: { es: 'ICD Soil – índice de calidad del dato para suelos agrícolas de Colombia', en: 'ICD Soil – data quality index for Colombian agricultural soils' },
       summary: {
         es: 'Plataforma analítica sobre datos abiertos de laboratorio de suelos: detecta anomalías, mide la confiabilidad de cada variable y la visualiza por región.',
         en: 'Analytics platform on open soil-lab data: it detects anomalies, measures how reliable each variable is and maps it by region.'
@@ -193,8 +193,8 @@ window.SITE = {
       repo: 'educontrol',
       domains: ['software', 'data'],
       featured: false,
-      kind: { es: 'Backend · Arquitectura', en: 'Backend · Architecture' },
-      title: { es: 'EduControl — API de pagos escolares con FastAPI y PostgreSQL', en: 'EduControl — school payments API with FastAPI and PostgreSQL' },
+      kind: { es: 'Backend', en: 'Backend' },
+      title: { es: 'EduControl – API de pagos escolares con FastAPI y PostgreSQL', en: 'EduControl – school payments API with FastAPI and PostgreSQL' },
       summary: {
         es: 'MVP para gestionar obligaciones y pagos de una institución educativa: transacciones ACID, bloqueo de filas, RBAC y auditoría inmutable.',
         en: 'MVP to manage a school\'s fees and payments: ACID transactions, row locking, RBAC and an immutable audit log.'
@@ -236,7 +236,7 @@ window.SITE = {
       repo: 'bigdata',
       domains: ['data'],
       featured: false,
-      kind: { es: 'Big Data · Tiempo real', en: 'Big Data · Real time' },
+      kind: { es: 'Big data en tiempo real', en: 'Real-time big data' },
       title: { es: 'Tráfico vehicular de peajes en tiempo real con Kafka y Spark Streaming', en: 'Real-time toll traffic with Kafka and Spark Streaming' },
       summary: {
         es: 'Pipeline de streaming sobre datos abiertos de la ANI: un productor Kafka publica los registros y Spark los agrega por peaje en ventanas de 5 minutos.',
@@ -276,7 +276,7 @@ window.SITE = {
       domains: ['software'],
       featured: false,
       kind: { es: 'Arquitectura de software', en: 'Software architecture' },
-      title: { es: 'OdontoCitas — agenda odontológica con arquitectura hexagonal', en: 'OdontoCitas — dental scheduling with hexagonal architecture' },
+      title: { es: 'OdontoCitas – agenda odontológica con arquitectura hexagonal', en: 'OdontoCitas – dental scheduling with hexagonal architecture' },
       summary: {
         es: 'Prototipo funcional para un consultorio de Cali: reserva en 3 pasos sin dobles citas, máquina de estados de la cita, ficha clínica y reportes.',
         en: 'Working prototype for a dental office in Cali: 3-step booking with no double bookings, appointment state machine, clinical record and reports.'
@@ -318,7 +318,7 @@ window.SITE = {
       domains: ['software'],
       featured: false,
       kind: { es: 'Móvil multiplataforma', en: 'Cross-platform mobile' },
-      title: { es: 'Nexora POS — punto de venta en Kotlin Multiplatform, Android y SwiftUI', en: 'Nexora POS — point of sale in Kotlin Multiplatform, Android and SwiftUI' },
+      title: { es: 'Nexora POS – punto de venta en Kotlin Multiplatform, Android y SwiftUI', en: 'Nexora POS – point of sale in Kotlin Multiplatform, Android and SwiftUI' },
       summary: {
         es: 'El mismo producto construido en tres stacks móviles (tres repositorios), con persistencia local y varias iteraciones de diseño.',
         en: 'The same product built on three mobile stacks (three repositories), with local persistence and several design iterations.'
@@ -377,17 +377,17 @@ window.SITE = {
   timeline: [
     { type: 'work', when: { es: 'Actual', en: 'Current' },
       title: { es: 'Docente de Tecnología y Robótica', en: 'Technology & Robotics Teacher' },
-      org: 'Colegio San Nicolás · Popayán',
+      org: 'Colegio San Nicolás, Popayán',
       text: { es: 'Diseño de guías, evaluaciones y proyectos de robótica para educación básica y media.', en: 'Design of guides, assessments and robotics projects for primary and secondary school.' } },
-    { type: 'work', when: { es: 'Ene 2022 — Nov 2023', en: 'Jan 2022 — Nov 2023' },
+    { type: 'work', when: { es: 'Ene 2022 – Nov 2023', en: 'Jan 2022 – Nov 2023' },
       title: { es: 'Control y aseguramiento de calidad', en: 'Quality Control & Assurance' },
       org: 'Empresa de Servicios Públicos de Leiva E.S.P.',
       text: { es: 'Gestión de calidad del agua, digitalización de información técnica y soporte operativo a infraestructura crítica.', en: 'Water-quality management, digitisation of technical information and operational support for critical infrastructure.' } },
-    { type: 'work', when: { es: 'Feb — Nov 2021', en: 'Feb — Nov 2021' },
+    { type: 'work', when: { es: 'Feb – Nov 2021', en: 'Feb – Nov 2021' },
       title: { es: 'Docente de Ciencias Exactas', en: 'Exact Sciences Teacher' },
       org: 'Colegio Generación de Conquista',
       text: { es: 'Planeación académica, liderazgo de grupo y herramientas educativas digitales.', en: 'Academic planning, group leadership and digital teaching tools.' } },
-    { type: 'edu', when: { es: '2018 — 2026', en: '2018 — 2026' },
+    { type: 'edu', when: { es: '2018 – 2026', en: '2018 – 2026' },
       title: { es: 'Ingeniería en Automática Industrial', en: 'Industrial Automation Engineering' },
       org: 'Universidad del Cauca',
       text: { es: 'Último semestre, trabajo de grado en curso. Énfasis en control automático, instrumentación y electrónica de potencia.', en: 'Final semester, thesis in progress. Focus on automatic control, instrumentation and power electronics.' } },
@@ -399,7 +399,7 @@ window.SITE = {
       title: { es: 'Diplomado en Pedagogía para Profesionales No Licenciados', en: 'Diploma in Pedagogy for Non-Licensed Professionals' },
       org: 'Politécnico de Colombia',
       text: { es: 'Formación pedagógica para la docencia en tecnología.', en: 'Teaching training for technology education.' } },
-    { type: 'edu', when: { es: '2016 — 2018', en: '2016 — 2018' },
+    { type: 'edu', when: { es: '2016 – 2018', en: '2016 – 2018' },
       title: { es: 'Técnico en Sistemas', en: 'Systems Technician' },
       org: 'Politécnico de la Cordillera Occidental',
       text: { es: 'Base en soporte, redes y programación.', en: 'Foundation in IT support, networking and programming.' } }
@@ -411,7 +411,7 @@ window.SITE = {
     { tag: 'NGN', es: 'Diplomado en redes de nueva generación', en: 'Next-Generation Networks programme', sub: 'Acceso y transporte NGN' },
     { tag: 'LINUX', es: 'Diplomado en Linux', en: 'Linux programme', sub: 'Administración de sistemas open source' },
     { tag: 'ISO', es: 'ISO/IEC 17025:2017', en: 'ISO/IEC 17025:2017', sub: 'Metrología y calidad de laboratorios' },
-    { tag: 'MINTIC', es: 'Machine Learning e IA', en: 'Machine Learning & AI', sub: 'Ciencia de datos · MinTIC' }
+    { tag: 'MINTIC', es: 'Machine Learning e IA', en: 'Machine Learning & AI', sub: 'Ciencia de datos, MinTIC' }
   ]
 };
 
@@ -420,73 +420,45 @@ window.SITE = {
    --------------------------------------------------------------------- */
 window.I18N = {
   es: {
-    'nav.work': 'Proyectos', 'nav.skills': 'Habilidades', 'nav.path': 'Trayectoria', 'nav.contact': 'Contacto',
-    'nav.cmd': 'Comandos',
-    'hero.eyebrow': 'Ingeniero en Automática Industrial · Ingeniería de Sistemas',
-    'hero.lead': 'Conecto el mundo físico con el software: control de procesos, automatización industrial, visión por computador y aplicaciones full-stack.',
-    'hero.rotate': ['controladores predictivos.', 'PLC que hablan Modbus.', 'apps full-stack.', 'modelos de visión.', 'redes que no se caen.'],
-    'hero.build': 'Diseño',
-    'hero.cta1': 'Ver proyectos', 'hero.cta2': 'Descargar CV',
-    'hero.status': 'Disponible · Popayán, Colombia · Presencial / remoto',
-    'loop.title': 'LAZO-01 · Control PID en vivo',
-    'loop.hint': 'Arrastra la línea ámbar (setpoint) o ajusta las ganancias.',
-    'loop.dist': 'Perturbación', 'loop.reset': 'Reiniciar',
-    'loop.overshoot': 'Sobrepico',
-    'stats.flag': 'proyectos insignia', 'stats.deg': 'ingenierías', 'stats.dom': 'repositorios públicos', 'stats.demo': 'demos interactivas',
-    'work.kicker': '01 — Proyectos insignia',
-    'work.title': 'Trabajo seleccionado',
-    'work.lead': 'Ocho proyectos elegidos entre mis 86 repositorios de GitHub por su profundidad técnica y su cercanía a problemas reales. Abre cualquiera para ver el caso completo, probar su demo e ir al código.',
-    'work.open': 'Ver caso + demo', 'work.empty': 'Ningún proyecto usa esa tecnología todavía.',
-    'work.filtered': 'Filtrando por', 'work.clear': 'Quitar filtro',
-    'case.problem': 'Problema', 'case.approach': 'Enfoque', 'case.outcome': 'Resultado', 'case.stack': 'Stack',
-    'case.demo': 'Demo interactiva', 'case.repo': 'Ver código en GitHub', 'case.repos': 'Repositorios', 'case.prev': 'Anterior', 'case.next': 'Siguiente', 'case.close': 'Cerrar',
-    'skills.kicker': '02 — Habilidades', 'skills.title': 'Caja de herramientas',
-    'skills.lead': 'Haz clic en una tecnología para ver en qué proyectos la apliqué.',
-    'path.kicker': '03 — Trayectoria', 'path.title': 'Experiencia y formación',
-    'path.all': 'Todo', 'path.work': 'Experiencia', 'path.edu': 'Formación',
+    'skip': 'Saltar al contenido',
+    'nav.work': 'Proyectos', 'nav.skills': 'Herramientas', 'nav.path': 'Experiencia', 'nav.contact': 'Contacto',
+    'hero.lead': 'Ingeniero en Automática Industrial por la Universidad del Cauca y estudiante de Ingeniería de Sistemas. Trabajo donde el control de procesos se encuentra con el software: robots en ROS 2, visión por computador, backends y datos.',
+    'hero.cv': 'Hoja de vida (PDF)', 'hero.where': 'Vivo en Popayán, Colombia. Disponible para trabajo presencial o remoto.',
+    'loop.caption': 'Un lazo PID simulado en tu navegador. Arrastra sobre el papel para mover la consigna o cambia las ganancias.',
+    'loop.sp': 'Consigna', 'loop.pv': 'Variable', 'loop.cv': 'Salida', 'loop.os': 'Sobrepico',
+    'loop.dist': 'Meter una perturbación', 'loop.reset': 'Reiniciar',
+    'work.title': 'Proyectos',
+    'work.lead': 'Ocho proyectos elegidos entre mis 86 repositorios de GitHub. Cada uno incluye una demo que puedes usar aquí mismo y el enlace a su código.',
+    'case.open': 'Ver detalle y demo', 'case.close': 'Cerrar detalle', 'case.code': 'Código en GitHub',
+    'case.problem': 'El problema', 'case.approach': 'Cómo lo resolví', 'case.outcome': 'Resultado', 'case.demo': 'Pruébalo',
+    'skills.title': 'Herramientas',
+    'path.title': 'Experiencia y formación', 'path.work': 'Experiencia', 'path.edu': 'Formación',
     'certs.title': 'Certificaciones y diplomados',
-    'contact.kicker': '04 — Contacto', 'contact.title': '¿Construimos algo juntos?',
-    'contact.lead': 'Busco retos en automatización, control, integración IT/OT y desarrollo de software. Escríbeme o abre la terminal.',
+    'contact.title': 'Contacto',
+    'contact.lead': 'Busco proyectos de automatización, integración de planta con software (IT/OT) y desarrollo. La forma más rápida de hablar conmigo es por correo.',
     'contact.copy': 'Copiar correo', 'contact.copied': 'Correo copiado',
-    'term.welcome': 'Escribe <b>help</b> para ver los comandos.',
-    'footer.made': 'Hecho a mano con HTML, CSS y JavaScript — sin frameworks.',
-    'palette.ph': 'Busca un proyecto, sección o acción…',
-    'palette.go': 'Ir a', 'palette.open': 'Abrir', 'palette.act': 'Acción',
-    'lang.switched': 'Idioma: Español'
+    'footer': 'Sitio hecho a mano con HTML, CSS y JavaScript.',
+    'lang.switched': 'Idioma: español'
   },
   en: {
-    'nav.work': 'Work', 'nav.skills': 'Skills', 'nav.path': 'Journey', 'nav.contact': 'Contact',
-    'nav.cmd': 'Commands',
-    'hero.eyebrow': 'Industrial Automation Engineer · Systems Engineering',
-    'hero.lead': 'I connect the physical world with software: process control, industrial automation, computer vision and full-stack applications.',
-    'hero.rotate': ['predictive controllers.', 'PLCs that speak Modbus.', 'full-stack apps.', 'vision models.', 'networks that stay up.'],
-    'hero.build': 'I design',
-    'hero.cta1': 'See projects', 'hero.cta2': 'Download CV',
-    'hero.status': 'Available · Popayán, Colombia · On-site / remote',
-    'loop.title': 'LOOP-01 · Live PID control',
-    'loop.hint': 'Drag the amber line (setpoint) or tune the gains.',
-    'loop.dist': 'Disturbance', 'loop.reset': 'Reset',
-    'loop.overshoot': 'Overshoot',
-    'stats.flag': 'flagship projects', 'stats.deg': 'engineering degrees', 'stats.dom': 'public repositories', 'stats.demo': 'interactive demos',
-    'work.kicker': '01 — Flagship projects',
-    'work.title': 'Selected work',
-    'work.lead': 'Eight projects picked from my 86 GitHub repositories for their technical depth and closeness to real problems. Open any of them to read the full case, try its demo and jump to the code.',
-    'work.open': 'Case + demo', 'work.empty': 'No project uses that technology yet.',
-    'work.filtered': 'Filtering by', 'work.clear': 'Clear filter',
-    'case.problem': 'Problem', 'case.approach': 'Approach', 'case.outcome': 'Outcome', 'case.stack': 'Stack',
-    'case.demo': 'Interactive demo', 'case.repo': 'View code on GitHub', 'case.repos': 'Repositories', 'case.prev': 'Previous', 'case.next': 'Next', 'case.close': 'Close',
-    'skills.kicker': '02 — Skills', 'skills.title': 'Toolbox',
-    'skills.lead': 'Click a technology to see which projects I applied it in.',
-    'path.kicker': '03 — Journey', 'path.title': 'Experience & education',
-    'path.all': 'All', 'path.work': 'Experience', 'path.edu': 'Education',
-    'certs.title': 'Certifications & programmes',
-    'contact.kicker': '04 — Contact', 'contact.title': 'Shall we build something?',
-    'contact.lead': 'I\'m looking for challenges in automation, control, IT/OT integration and software development. Email me or open the terminal.',
+    'skip': 'Skip to content',
+    'nav.work': 'Projects', 'nav.skills': 'Tools', 'nav.path': 'Experience', 'nav.contact': 'Contact',
+    'hero.lead': 'Industrial Automation Engineer from Universidad del Cauca and Systems Engineering student. I work where process control meets software: robots on ROS 2, computer vision, backends and data.',
+    'hero.cv': 'Résumé (PDF)', 'hero.where': 'Based in Popayán, Colombia. Available for on-site or remote work.',
+    'loop.caption': 'A PID loop simulated in your browser. Drag on the paper to move the setpoint or change the gains.',
+    'loop.sp': 'Setpoint', 'loop.pv': 'Process value', 'loop.cv': 'Output', 'loop.os': 'Overshoot',
+    'loop.dist': 'Add a disturbance', 'loop.reset': 'Reset',
+    'work.title': 'Projects',
+    'work.lead': 'Eight projects picked from my 86 GitHub repositories. Each one has a demo you can use right here and a link to its code.',
+    'case.open': 'Details and demo', 'case.close': 'Close details', 'case.code': 'Code on GitHub',
+    'case.problem': 'The problem', 'case.approach': 'How I solved it', 'case.outcome': 'Outcome', 'case.demo': 'Try it',
+    'skills.title': 'Tools',
+    'path.title': 'Experience and education', 'path.work': 'Experience', 'path.edu': 'Education',
+    'certs.title': 'Certifications and programmes',
+    'contact.title': 'Contact',
+    'contact.lead': 'I am looking for work in automation, plant-to-software integration (IT/OT) and development. Email is the fastest way to reach me.',
     'contact.copy': 'Copy email', 'contact.copied': 'Email copied',
-    'term.welcome': 'Type <b>help</b> to list commands.',
-    'footer.made': 'Hand-built with HTML, CSS and JavaScript — no frameworks.',
-    'palette.ph': 'Search a project, section or action…',
-    'palette.go': 'Go to', 'palette.open': 'Open', 'palette.act': 'Action',
+    'footer': 'Hand-built with HTML, CSS and JavaScript.',
     'lang.switched': 'Language: English'
   }
 };
