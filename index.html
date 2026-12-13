@@ -47,23 +47,25 @@
     </button>
   </header>
 
-  <main id="inicio">
-    <section class="intro">
-      <h1 class="display">Diego Fernando<br>Tulcán Silva</h1>
-      <div class="intro-text">
-        <p class="lead" data-i18n="hero.lead"></p>
-        <ul class="intro-links">
-          <li><a href="mailto:tdiego@unicauca.edu.co">tdiego@unicauca.edu.co</a></li>
-          <li><a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" rel="noopener" data-i18n="hero.cv">Hoja de vida (PDF)</a></li>
-        </ul>
-        <p class="where" data-i18n="hero.where"></p>
-      </div>
-    </section>
-
-    <figure class="recorder" id="loopPanel">
+  <!-- Portada: papel de registrador a pantalla completa -->
+  <section class="hero" id="inicio">
+    <div class="hero-paper" id="loopPanel">
       <canvas id="loopCanvas" aria-label="Registrador gráfico de un lazo PID simulado"></canvas>
+
+      <div class="hero-inner">
+        <h1 class="display">Diego Fernando<br>Tulcán Silva</h1>
+        <div class="hero-card">
+          <p class="lead" data-i18n="hero.lead"></p>
+          <ul class="intro-links">
+            <li><a class="btn" href="#proyectos" data-i18n="nav.work">Proyectos</a></li>
+            <li><a class="btn btn-quiet" href="CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" rel="noopener" data-i18n="hero.cv">Hoja de vida (PDF)</a></li>
+            <li><a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+          <p class="where" data-i18n="hero.where"></p>
+        </div>
+      </div>
+
       <div class="recorder-bar">
         <dl class="readouts">
           <div class="r-sp"><dt data-i18n="loop.sp">Consigna</dt><dd><span id="roSP">–</span> %</dd></div>
@@ -77,28 +79,38 @@
           <label>K<sub>d</sub> <input type="range" id="kd" min="0" max="2" step="0.05" value="0.35"> <output for="kd"></output></label>
         </div>
         <div class="recorder-actions">
-          <button class="btn" id="loopDist" type="button" data-i18n="loop.dist">Meter una perturbación</button>
-          <button class="btn btn-quiet" id="loopReset" type="button" data-i18n="loop.reset">Reiniciar</button>
+          <button class="btn btn-small" id="loopDist" type="button" data-i18n="loop.dist">Meter una perturbación</button>
+          <button class="btn btn-quiet btn-small" id="loopReset" type="button" data-i18n="loop.reset">Reiniciar</button>
         </div>
+        <p class="recorder-caption" data-i18n="loop.caption"></p>
       </div>
-      <figcaption data-i18n="loop.caption"></figcaption>
-    </figure>
+    </div>
+  </section>
 
-    <section class="block" id="proyectos" aria-labelledby="t-work">
-      <div class="block-head">
+  <main>
+    <section class="section" id="proyectos" aria-labelledby="t-work">
+      <header class="section-head">
         <h2 id="t-work" data-i18n="work.title">Proyectos</h2>
         <p data-i18n="work.lead"></p>
-      </div>
-      <ul class="projects" id="projectList"></ul>
+      </header>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Filtrar por área"></div>
+      <div class="work-grid" id="projectGrid"></div>
     </section>
 
-    <section class="block" id="herramientas" aria-labelledby="t-skills">
-      <div class="block-head"><h2 id="t-skills" data-i18n="skills.title">Herramientas</h2></div>
-      <div class="skills" id="skillsGrid"></div>
+    <section class="section" id="herramientas" aria-labelledby="t-skills">
+      <header class="section-head">
+        <h2 id="t-skills" data-i18n="skills.title">Herramientas</h2>
+        <p data-i18n="skills.lead"></p>
+      </header>
+      <table class="tools" id="toolsTable"></table>
     </section>
 
-    <section class="block" id="experiencia" aria-labelledby="t-path">
-      <div class="block-head"><h2 id="t-path" data-i18n="path.title">Experiencia y formación</h2></div>
+    <section class="section" id="experiencia" aria-labelledby="t-path">
+      <header class="section-head">
+        <h2 id="t-path" data-i18n="path.title">Experiencia y formación</h2>
+        <p data-i18n="gantt.note"></p>
+      </header>
+      <div class="gantt" id="gantt" role="img" aria-label="Línea de tiempo de experiencia y formación"></div>
       <div class="path">
         <div><h3 data-i18n="path.work">Experiencia</h3><ol class="timeline" id="tlWork"></ol></div>
         <div><h3 data-i18n="path.edu">Formación</h3><ol class="timeline" id="tlEdu"></ol></div>
@@ -106,28 +118,44 @@
       <h3 class="certs-title" data-i18n="certs.title">Certificaciones y diplomados</h3>
       <ul class="certs" id="certs"></ul>
     </section>
-
-    <section class="block contact" id="contacto" aria-labelledby="t-contact">
-      <div class="block-head">
-        <h2 id="t-contact" data-i18n="contact.title">Contacto</h2>
-        <p data-i18n="contact.lead"></p>
-      </div>
-      <div class="contact-body">
-        <a class="mail" href="mailto:tdiego@unicauca.edu.co">tdiego@unicauca.edu.co</a>
-        <button class="btn btn-quiet" id="copyMail" type="button" data-i18n="contact.copy">Copiar correo</button>
-        <ul class="contact-links">
-          <li><a href="https://wa.me/573166181266" target="_blank" rel="noopener">WhatsApp +57 316 618 1266</a></li>
-          <li><a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank" rel="noopener">Credly</a></li>
-        </ul>
-      </div>
-    </section>
   </main>
 
-  <footer class="foot">
-    <p>© 2026 Diego Fernando Tulcán Silva. <span data-i18n="footer">Sitio hecho a mano con HTML, CSS y JavaScript.</span></p>
-  </footer>
+  <section class="contact" id="contacto" aria-labelledby="t-contact">
+    <div class="contact-inner">
+      <h2 id="t-contact" data-i18n="contact.title"></h2>
+      <p class="contact-lead" data-i18n="contact.lead"></p>
+      <div class="contact-row">
+        <a class="mail" href="mailto:tdiego@unicauca.edu.co">tdiego@unicauca.edu.co</a>
+        <button class="btn btn-light" id="copyMail" type="button" data-i18n="contact.copy">Copiar correo</button>
+      </div>
+      <ul class="contact-links">
+        <li><a href="https://wa.me/573166181266" target="_blank" rel="noopener">WhatsApp +57 316 618 1266</a></li>
+        <li><a href="https://www.linkedin.com/in/diegotulcan" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/stdiego" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.credly.com/users/diego-fernando-tulcan-silva" target="_blank" rel="noopener">Credly</a></li>
+        <li><a href="CV_Diego_Tulcan_ATS_2026.pdf" target="_blank" rel="noopener" data-i18n="hero.cv">Hoja de vida (PDF)</a></li>
+      </ul>
+    </div>
+    <footer class="foot">
+      <p>© 2026 Diego Fernando Tulcán Silva. <span data-i18n="footer">Sitio hecho a mano con HTML, CSS y JavaScript.</span></p>
+    </footer>
+  </section>
+
+  <!-- Panel de detalle de proyecto -->
+  <div class="sheet" id="sheet" aria-hidden="true">
+    <div class="sheet-backdrop" data-close></div>
+    <article class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-bar">
+        <span class="sheet-pos" id="sheetPos"></span>
+        <div class="sheet-nav">
+          <button type="button" class="btn btn-quiet btn-small" id="sheetPrev" aria-label="Proyecto anterior">‹</button>
+          <button type="button" class="btn btn-quiet btn-small" id="sheetNext" aria-label="Proyecto siguiente">›</button>
+          <button type="button" class="btn btn-small" data-close id="sheetClose" data-i18n="case.close">Cerrar</button>
+        </div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </article>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

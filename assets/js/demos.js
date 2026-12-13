@@ -52,7 +52,8 @@
     const canvas = panel.querySelector('#loopCanvas');
     const kp = panel.querySelector('#kp'), ki = panel.querySelector('#ki'), kd = panel.querySelector('#kd');
     const ro = { sp: panel.querySelector('#roSP'), pv: panel.querySelector('#roPV'), cv: panel.querySelector('#roCV'), os: panel.querySelector('#roOS') };
-    const H = () => (window.innerWidth < 720 ? 220 : 320);
+    const bar = panel.querySelector('.recorder-bar');
+    const H = () => Math.max(420, panel.clientHeight);
     let size = hidpi(canvas, H());
     const PX_PER_S = 46;               // velocidad del papel
     const DT = 0.01;
@@ -79,15 +80,15 @@
       if (dir) { if ((now - s.peak) * dir > 0) s.peak = now; s.os = Math.max(0, ((s.peak - s.stepTo) * dir) / Math.abs(s.stepTo - s.stepFrom) * 100); }
       return { sp: s.sp, pv: now, cv: uSat };
     }
-    const geom = () => { const { w, h } = size; return { penX: Math.round(Math.min(w * 0.82, w - 92)), top: 28, bot: h - 14, left: 44 }; };
+    const geom = () => { const { w, h } = size; const bh = bar ? bar.offsetHeight : 0; return { penX: Math.round(Math.min(w * 0.86, w - 96)), top: 84, bot: h - bh - 28, left: 52 }; };
     const Y = (v, g) => g.bot - (v / 100) * (g.bot - g.top);
     function draw() {
       const { ctx, w, h } = size, g = geom();
-      ctx.fillStyle = '#FAFBF8'; ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
       // cuadrícula del papel que avanza hacia la izquierda
       const base = Math.floor(paper / 10);
-      for (let k = 0; ; k++) {
-        const x = g.penX + 10 - (paper % 10) - k * 10; if (x < g.left) break; if (x > g.penX) continue;
+      for (let k = -Math.ceil((w - g.penX) / 10) - 1; ; k++) {
+        const x = g.penX + 10 - (paper % 10) - k * 10; if (x < g.left) break; if (x > w) continue;
         ctx.strokeStyle = (base + k) % 5 === 0 ? '#D3D8CF' : '#EAEDE7'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, g.top); ctx.lineTo(Math.round(x) + .5, g.bot); ctx.stroke();
       }
@@ -97,7 +98,6 @@
         if (v % 25 === 0) { ctx.fillStyle = '#7D868F'; ctx.font = '500 11px Archivo, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v + ' %', g.left - 8, y); }
       }
       // papel sin escribir a la derecha de las plumillas
-      ctx.fillStyle = 'rgba(250,251,248,.6)'; ctx.fillRect(g.penX, g.top, w - g.penX, g.bot - g.top);
       // trazos
       const n = s.hist.length, X = (i) => g.penX - (n - 1 - i) * (PX_PER_S / 60) * 1;
       const pen = (key, col, lw, dash) => {
@@ -108,9 +108,9 @@
       };
       pen('cv', '#1E7F57', 1.2);
       pen('sp', '#C53A2A', 1.6, [7, 5]);
-      pen('pv', '#2440B8', 2.4);
+      pen('pv', '#2440B8', 3);
       // carro de plumillas
-      ctx.strokeStyle = '#A3AAA1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.penX + .5, 8); ctx.lineTo(g.penX + .5, h - 6); ctx.stroke();
+      ctx.strokeStyle = '#A3AAA1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.penX + .5, g.top - 10); ctx.lineTo(g.penX + .5, g.bot + 10); ctx.stroke();
       if (n) {
         const last = s.hist[n - 1];
         [['pv', '#2440B8'], ['sp', '#C53A2A'], ['cv', '#1E7F57']].forEach(([k, c]) => {
@@ -123,12 +123,22 @@
       ctx.fillText(LANG() === 'en' ? 'setpoint' : 'consigna', g.penX + 18, ys);
     }
     const LANG = () => document.documentElement.lang;
+    // pre-llenado: el papel ya muestra unos segundos de historia al cargar
+    (function preroll() {
+      const seq = [[0, 62], [9, 34], [17, 78], [26, 55], [33, 55]];
+      let tt = 0, acc = 0, si = 0;
+      while (tt < 40) {
+        if (si < seq.length && tt >= seq[si][0]) { setSP(seq[si][1]); si++; }
+        const r = step(); tt += DT; acc += DT;
+        if (acc >= 1 / 60) { acc = 0; s.hist.push(r); paper += PX_PER_S / 60; }
+      }
+    })();
     const stop = loop((dt) => {
       const steps = REDUCED ? 2 : Math.round(dt / DT);
       let last = null;
       for (let k = 0; k < steps; k++) {
         last = step(); s.acc += DT;
-        if (s.acc >= 1 / 60) { s.acc = 0; s.hist.push(last); if (s.hist.length > 1400) s.hist.shift(); paper += PX_PER_S / 60; }
+        if (s.acc >= 1 / 60) { s.acc = 0; s.hist.push(last); if (s.hist.length > 3200) s.hist.shift(); paper += PX_PER_S / 60; }
       }
       draw();
       if (last) { ro.sp.textContent = last.sp.toFixed(1); ro.pv.textContent = last.pv.toFixed(1); ro.cv.textContent = last.cv.toFixed(0); ro.os.textContent = s.os.toFixed(1); }
